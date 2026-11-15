@@ -1,0 +1,3050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>OSRS Idle — Complete 23-Skill & Grand Exchange Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --osrs-bg: #1e1a16;
+      --osrs-panel: #2b241d;
+      --osrs-panel-dark: #211b15;
+      --osrs-border: #4a3d2f;
+      --osrs-border-light: #6b5844;
+      --osrs-gold: #ffcf3f;
+      --osrs-orange: #ff981f;
+      --osrs-green: #00ff00;
+      --osrs-red: #ff3838;
+      --osrs-cyan: #00ffff;
+      --osrs-text: #e6dccf;
+      --osrs-muted: #a39382;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--osrs-bg);
+      color: var(--osrs-text);
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-image: radial-gradient(circle at 50% 0%, #2e261e 0%, #171310 100%);
+      min-height: 100vh;
+    }
+
+    .font-osrs {
+      font-family: 'Cinzel', serif;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .osrs-bevel {
+      background: linear-gradient(180deg, #332a22 0%, #261f18 100%);
+      border: 2px solid #4d3f31;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 12px rgba(0, 0, 0, 0.55);
+    }
+
+    .osrs-slot {
+      background: #1c1611;
+      border: 1px solid #3f3327;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65);
+      transition: all 0.15s ease;
+    }
+
+    .osrs-slot:hover {
+      border-color: #8c7258;
+      background: #241d17;
+    }
+
+    .osrs-btn {
+      background: linear-gradient(180deg, #4b3d30 0%, #332920 100%);
+      border: 1px solid #6b5744;
+      color: #ffcf3f;
+      text-shadow: 1px 1px 0 #000;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 4px rgba(0, 0, 0, 0.45);
+      transition: transform 0.08s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+
+    .osrs-btn:hover:not(:disabled) {
+      filter: brightness(1.12);
+      border-color: #9e8267;
+    }
+
+    .osrs-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .osrs-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .osrs-btn-green {
+      background: linear-gradient(180deg, #27592d 0%, #193d1d 100%);
+      border-color: #468f4f;
+      color: #7dff8b;
+    }
+
+    .osrs-btn-red {
+      background: linear-gradient(180deg, #632525 0%, #421717 100%);
+      border-color: #993d3d;
+      color: #ff9c9c;
+    }
+
+    .osrs-text-shadow {
+      text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #17120e;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #4e3f31;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #6e5946;
+    }
+
+    /* Floating Draggable Widgets */
+    .floating-hud {
+      position: fixed;
+      z-index: 60;
+      touch-action: none;
+      user-select: none;
+      backdrop-filter: blur(8px);
+      background: rgba(29, 23, 18, 0.92);
+      border: 1.5px solid #6b5744;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .floating-hud:active {
+      border-color: #ffcf3f;
+      cursor: grabbing;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 8px rgba(255, 207, 63, 0.25); }
+      50% { box-shadow: 0 0 18px rgba(255, 207, 63, 0.55); }
+    }
+
+    .rare-glow {
+      animation: pulseGlow 2.8s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="pb-32 sm:pb-24">
+
+  <!-- PERSISTENT FLOATING WIDGET 1: GE 2-MINUTE TICK COUNTDOWN -->
+  <div id="floating-ge-widget" class="floating-hud rounded-xl px-3 py-2 w-60 sm:w-64 cursor-grab" style="top: 10px; right: 12px;">
+    <div class="flex items-center justify-between text-xs mb-1">
+      <div class="flex items-center gap-1.5 font-semibold text-amber-300">
+        <span>⚖️</span>
+        <span>GE Market Tick</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span id="float-ge-timer" class="font-mono-num font-bold text-amber-200">02:00</span>
+        <span class="text-[10px] text-stone-400" title="Drag anywhere">⠿</span>
+      </div>
+    </div>
+    <div class="w-full h-2 bg-stone-900 rounded-full overflow-hidden border border-stone-700">
+      <div id="float-ge-bar" class="h-full bg-gradient-to-r from-amber-600 via-yellow-400 to-amber-300 transition-all duration-150" style="width: 0%;"></div>
+    </div>
+    <div class="flex items-center justify-between text-[10px] text-stone-400 mt-1">
+      <span id="float-ge-offers">0/6 Active Offers</span>
+      <span id="float-ge-pulse" class="text-emerald-400 font-medium">Live Orderbook</span>
+    </div>
+  </div>
+
+  <!-- PERSISTENT FLOATING WIDGET 2: CURRENT ACTION PROGRESS BAR -->
+  <div id="floating-action-widget" class="floating-hud rounded-xl px-3 py-2 w-64 sm:w-72 cursor-grab" style="bottom: 14px; right: 12px;">
+    <div class="flex items-center justify-between text-xs mb-1">
+      <div class="flex items-center gap-1.5 truncate pr-1">
+        <span id="float-act-icon">💤</span>
+        <span id="float-act-title" class="font-semibold text-stone-100 truncate">Idle — Select a Skill</span>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="float-act-stop" onclick="stopTraining()" class="hidden px-1.5 py-0.5 text-[10px] rounded bg-red-900/80 border border-red-600 text-red-200 hover:bg-red-800">Stop</button>
+        <span class="text-[10px] text-stone-400" title="Drag anywhere">⠿</span>
+      </div>
+    </div>
+    <div class="w-full h-2.5 bg-stone-900 rounded-full overflow-hidden border border-stone-700 relative">
+      <div id="float-act-bar" class="h-full bg-gradient-to-r from-emerald-600 to-lime-400 transition-all duration-75" style="width: 0%;"></div>
+    </div>
+    <div class="flex items-center justify-between text-[10px] text-stone-300 mt-1 font-mono-num">
+      <span id="float-act-xphr" class="text-amber-300">0 XP/hr</span>
+      <span id="float-act-lvl" class="text-stone-400">Total Lvl: 32</span>
+    </div>
+  </div>
+
+  <!-- TOP HEADER BAR -->
+  <header class="osrs-bevel sticky top-0 z-40 px-3 sm:px-6 py-2.5 border-b-2 border-[#5c4b3b]">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 pr-0 lg:pr-64">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-amber-950/90 border border-amber-500/60 flex items-center justify-center text-xl shadow-inner">
+          ⚔️
+        </div>
+        <div>
+          <h1 class="font-osrs text-base sm:text-xl font-extrabold tracking-wide text-[#ffcf3f] osrs-text-shadow leading-tight">
+            OSRS IDLE
+          </h1>
+          <p class="text-[11px] text-stone-400 hidden sm:block">23 Skills • Dynamic Grand Exchange • Character Armory</p>
+        </div>
+      </div>
+
+      <!-- Currency, Total Level, Combat Level & Save Controls -->
+      <div class="flex items-center flex-wrap gap-2 sm:gap-3">
+        <div class="osrs-slot rounded-lg px-2.5 py-1 flex items-center gap-1.5">
+          <span class="text-sm">🪙</span>
+          <div>
+            <div class="text-[9px] uppercase tracking-wider text-stone-400 leading-none">Coins</div>
+            <div id="header-coins" class="font-mono-num text-xs sm:text-sm font-bold text-[#ffcf3f]">500 gp</div>
+          </div>
+        </div>
+
+        <div class="osrs-slot rounded-lg px-2.5 py-1 flex items-center gap-1.5">
+          <span class="text-sm">📊</span>
+          <div>
+            <div class="text-[9px] uppercase tracking-wider text-stone-400 leading-none">Total / Cmb</div>
+            <div class="font-mono-num text-xs sm:text-sm font-bold text-stone-100">
+              <span id="header-total-lvl">32</span> <span class="text-stone-500">/</span> <span id="header-combat-lvl" class="text-red-400">3</span>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="openSaveModal()" class="osrs-btn rounded-lg px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1" title="Auto-save active — click to Export/Import or Reset">
+          <span>💾</span>
+          <span class="hidden sm:inline">Save</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="max-w-7xl mx-auto mt-2.5 flex items-center gap-1.5 overflow-x-auto pb-1">
+      <button onclick="switchTab('skills')" id="nav-skills" class="nav-tab osrs-btn rounded-lg px-3 py-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5">
+        <span>🪓</span> Skills (23)
+      </button>
+      <button onclick="switchTab('ge')" id="nav-ge" class="nav-tab osrs-btn rounded-lg px-3 py-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5">
+        <span>⚖️</span> Grand Exchange
+      </button>
+      <button onclick="switchTab('equipment')" id="nav-equipment" class="nav-tab osrs-btn rounded-lg px-3 py-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5">
+        <span>🛡️</span> Character & Gear
+      </button>
+      <button onclick="switchTab('bank')" id="nav-bank" class="nav-tab osrs-btn rounded-lg px-3 py-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5">
+        <span>🏦</span> Bank (<span id="nav-bank-count">0</span>)
+      </button>
+      <button onclick="switchTab('shop')" id="nav-shop" class="nav-tab osrs-btn rounded-lg px-3 py-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5">
+        <span>🏪</span> General & Gear Shop
+      </button>
+    </nav>
+  </header>
+
+  <!-- TOAST / NOTIFICATION BANNER -->
+  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-1.5 pointer-events-none w-11/12 max-w-md"></div>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-4">
+
+    <!-- ==================== TAB 1: ALL 23 SKILLS ==================== -->
+    <section id="tab-skills" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Left: OSRS Classic 3x8 Skills Grid -->
+      <div class="lg:col-span-5 osrs-bevel rounded-xl p-3">
+        <div class="flex items-center justify-between mb-2.5 pb-1.5 border-b border-stone-700">
+          <h2 class="font-osrs text-sm sm:text-base font-bold text-[#ffcf3f]">Old School Skills</h2>
+          <span id="skills-total-xp" class="font-mono-num text-xs text-stone-400">Total XP: 1,154</span>
+        </div>
+        <div id="skills-grid" class="grid grid-cols-3 gap-1.5">
+          <!-- Populated dynamically with all 23 OSRS skills -->
+        </div>
+        <div class="mt-3 p-2.5 osrs-slot rounded-lg text-xs text-stone-300 flex items-center justify-between">
+          <div>
+            <span class="text-stone-400">Active Bonuses:</span>
+            <span id="active-bonuses-summary" class="text-emerald-400 font-medium ml-1">+0% Speed • +0% XP • +0% Luck</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Selected Skill Training Methods -->
+      <div class="lg:col-span-7 osrs-bevel rounded-xl p-3 sm:p-4 flex flex-col">
+        <div id="skill-detail-header" class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-stone-700">
+          <!-- Skill header populated dynamically -->
+        </div>
+
+        <div id="skill-methods-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[68vh] overflow-y-auto pr-1">
+          <!-- Training methods populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: GRAND EXCHANGE ==================== -->
+    <section id="tab-ge" class="tab-panel hidden space-y-4">
+      <!-- Top Bar: GE Info & Market Ticker -->
+      <div class="osrs-bevel rounded-xl p-3 sm:p-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-osrs text-lg font-bold text-[#ffcf3f] flex items-center gap-2">
+              <span>⚖️</span> Grand Exchange — Varrock Central Market
+            </h2>
+            <p class="text-xs text-stone-300 mt-0.5">
+              Place custom limit Buy & Sell orders across 6 slots. Fill velocity dynamically accelerates or stalls based on how realistic your price is compared to live fluctuating market prices!
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="collectAllGE()" class="osrs-btn osrs-btn-green rounded-lg px-3 py-2 text-xs font-bold">
+              Collect All Ready
+            </button>
+          </div>
+        </div>
+
+        <!-- 3x2 GRAND EXCHANGE SLOTS GRID -->
+        <div id="ge-slots-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
+          <!-- 6 GE Slots (3 columns x 2 rows on desktop) -->
+        </div>
+      </div>
+
+      <!-- Market Browser & Price History Chart -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Left: Searchable Item Catalog with Mini-Sparklines -->
+        <div class="lg:col-span-5 osrs-bevel rounded-xl p-3 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h3 class="font-osrs text-sm font-bold text-[#ffcf3f]">Market Catalog</h3>
+            <select id="ge-cat-filter" onchange="renderGECatalog()" class="bg-stone-900 border border-stone-700 rounded px-2 py-1 text-xs text-stone-200">
+              <option value="all">All Categories</option>
+              <option value="resources">Ores, Logs & Fish</option>
+              <option value="runes_herbs">Runes, Herbs & Planks</option>
+              <option value="weapons">Weapons</option>
+              <option value="armor">Armor & Outfits</option>
+              <option value="rares">Rares & Boss Drops</option>
+            </select>
+          </div>
+          <input id="ge-search-input" oninput="renderGECatalog()" type="text" placeholder="Search 130+ tradeable items..." class="w-full bg-stone-950 border border-stone-700 rounded-lg px-3 py-1.5 text-xs text-stone-100 mb-2.5 focus:outline-none focus:border-amber-400" />
+          <div id="ge-catalog-list" class="space-y-1.5 max-h-[460px] overflow-y-auto pr-1">
+            <!-- Tradeable items populated here -->
+          </div>
+        </div>
+
+        <!-- Right: Interactive Price History Chart & Quick Order Terminal -->
+        <div class="lg:col-span-7 osrs-bevel rounded-xl p-3 sm:p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-stone-700">
+              <div class="flex items-center gap-2.5">
+                <span id="ge-selected-icon" class="text-2xl">🪙</span>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 id="ge-selected-name" class="font-bold text-base text-stone-100">Select an Item</h3>
+                    <span id="ge-selected-trend" class="text-[11px] px-2 py-0.5 rounded-full bg-stone-800 text-stone-300 font-semibold">Stable</span>
+                  </div>
+                  <div class="text-xs text-stone-400 font-mono-num">
+                    Market Price: <span id="ge-selected-price" class="text-[#ffcf3f] font-bold">0 gp</span> •
+                    Guide: <span id="ge-selected-guide" class="text-stone-300">0 gp</span> •
+                    In Bank: <span id="ge-selected-owned" class="text-cyan-300">0</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Timeframe Switcher -->
+              <div class="flex items-center gap-1 bg-stone-950 p-1 rounded-lg border border-stone-800">
+                <button onclick="setGEChartRange('1H')" id="ge-tf-1H" class="ge-tf-btn px-2 py-0.5 rounded text-[11px] font-bold bg-amber-600 text-black">1H</button>
+                <button onclick="setGEChartRange('6H')" id="ge-tf-6H" class="ge-tf-btn px-2 py-0.5 rounded text-[11px] font-bold text-stone-400 hover:text-white">6H</button>
+                <button onclick="setGEChartRange('24H')" id="ge-tf-24H" class="ge-tf-btn px-2 py-0.5 rounded text-[11px] font-bold text-stone-400 hover:text-white">24H</button>
+                <button onclick="setGEChartRange('ALL')" id="ge-tf-ALL" class="ge-tf-btn px-2 py-0.5 rounded text-[11px] font-bold text-stone-400 hover:text-white">ALL</button>
+              </div>
+            </div>
+
+            <!-- Interactive HTML5 Price Graph -->
+            <div class="relative mt-3 bg-[#15110d] border border-stone-800 rounded-lg p-2">
+              <canvas id="ge-history-canvas" class="w-full h-56 block cursor-crosshair"></canvas>
+              <div id="ge-chart-tooltip" class="hidden absolute pointer-events-none bg-stone-950/95 border border-amber-500/70 rounded px-2.5 py-1.5 text-[11px] font-mono-num text-stone-100 shadow-lg z-10"></div>
+            </div>
+          </div>
+
+          <!-- Order Placement Controls -->
+          <div class="mt-3 pt-3 border-t border-stone-700 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+            <div class="sm:col-span-4">
+              <label class="block text-[11px] text-stone-400 mb-1">Quantity</label>
+              <div class="flex items-center gap-1">
+                <input id="ge-order-qty" type="number" min="1" value="10" oninput="updateGEOrderPreview()" class="w-full bg-stone-950 border border-stone-700 rounded-lg px-2.5 py-1.5 text-xs font-mono-num text-white" />
+                <button onclick="setMaxGEQty()" class="osrs-btn rounded px-2 py-1.5 text-[11px] font-bold">Max</button>
+              </div>
+            </div>
+            <div class="sm:col-span-4">
+              <label class="block text-[11px] text-stone-400 mb-1">Offer Price (gp each)</label>
+              <div class="flex items-center gap-1">
+                <input id="ge-order-price" type="number" min="1" value="100" oninput="updateGEOrderPreview()" class="w-full bg-stone-950 border border-stone-700 rounded-lg px-2.5 py-1.5 text-xs font-mono-num text-[#ffcf3f]" />
+                <button onclick="adjustGEPricePct(-0.05)" class="osrs-btn rounded px-1.5 py-1.5 text-[10px]">-5%</button>
+                <button onclick="adjustGEPricePct(0.05)" class="osrs-btn rounded px-1.5 py-1.5 text-[10px]">+5%</button>
+              </div>
+            </div>
+            <div class="sm:col-span-4 flex flex-col gap-1.5">
+              <div id="ge-order-total-label" class="text-[11px] text-right font-mono-num text-stone-300">Total: 1,000 gp</div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button onclick="submitGEOrder('buy')" class="osrs-btn osrs-btn-green rounded-lg py-2 text-xs font-bold">Buy Offer</button>
+                <button onclick="submitGEOrder('sell')" class="osrs-btn osrs-btn-red rounded-lg py-2 text-xs font-bold">Sell Offer</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: DRESSABLE ROTATABLE CHARACTER & GEAR ==================== -->
+    <section id="tab-equipment" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Left: Rotatable 2.5D Character Paper-Doll & Equipment Slots -->
+      <div class="lg:col-span-6 osrs-bevel rounded-xl p-3 sm:p-4">
+        <div class="flex items-center justify-between mb-3 pb-2 border-b border-stone-700">
+          <div>
+            <h2 class="font-osrs text-base sm:text-lg font-bold text-[#ffcf3f]">Adventurer & Worn Equipment</h2>
+            <p class="text-[11px] text-stone-400">Drag character or use buttons to rotate 360° • Click slots to unequip</p>
+          </div>
+          <div class="flex items-center gap-1">
+            <button onclick="rotateCharacter(-1)" class="osrs-btn rounded px-2.5 py-1 text-xs font-bold" title="Rotate Left">⟲</button>
+            <span id="char-facing-label" class="text-xs font-mono-num text-amber-300 px-1.5">Front</span>
+            <button onclick="rotateCharacter(1)" class="osrs-btn rounded px-2.5 py-1 text-xs font-bold" title="Rotate Right">⟳</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+          <!-- Interactive Rotatable SVG Character Stage -->
+          <div id="character-stage" class="sm:col-span-6 osrs-slot rounded-xl p-3 flex flex-col items-center justify-center relative cursor-ew-resize select-none min-h-[290px]">
+            <svg id="character-svg" viewBox="0 0 220 260" class="w-48 h-60 drop-shadow-[0_10px_14px_rgba(0,0,0,0.8)]">
+              <!-- Dynamically rendered layered OSRS character with rotation angle -->
+            </svg>
+            <div class="mt-1 flex items-center gap-1.5">
+              <button onclick="setCharacterAngle(0)" class="px-2 py-0.5 rounded text-[10px] bg-stone-800 hover:bg-stone-700 text-stone-300">Front</button>
+              <button onclick="setCharacterAngle(1)" class="px-2 py-0.5 rounded text-[10px] bg-stone-800 hover:bg-stone-700 text-stone-300">Right</button>
+              <button onclick="setCharacterAngle(2)" class="px-2 py-0.5 rounded text-[10px] bg-stone-800 hover:bg-stone-700 text-stone-300">Back</button>
+              <button onclick="setCharacterAngle(3)" class="px-2 py-0.5 rounded text-[10px] bg-stone-800 hover:bg-stone-700 text-stone-300">Left</button>
+            </div>
+          </div>
+
+          <!-- Classic OSRS 12-Slot Worn Equipment Grid -->
+          <div class="sm:col-span-6">
+            <div id="equipment-slots-grid" class="grid grid-cols-3 gap-2">
+              <!-- Head, Cape, Neck, Ammo, Weapon, Body, Shield, Legs, Hands, Feet, Ring, Pet -->
+            </div>
+
+            <!-- Combat & Skilling Stat Totals -->
+            <div class="mt-3 osrs-slot rounded-lg p-2.5 text-xs space-y-1">
+              <div class="font-bold text-[#ffcf3f] border-b border-stone-800 pb-1 mb-1">Equipped Bonuses</div>
+              <div class="flex justify-between"><span class="text-stone-400">Melee / Ranged / Magic Power:</span> <span id="stat-power" class="font-mono-num text-stone-100">+0 / +0 / +0</span></div>
+              <div class="flex justify-between"><span class="text-stone-400">Armour Defence Rating:</span> <span id="stat-defence" class="font-mono-num text-cyan-300">+0</span></div>
+              <div class="flex justify-between"><span class="text-stone-400">Action Speed Bonus:</span> <span id="stat-speed" class="font-mono-num text-emerald-400">+0%</span></div>
+              <div class="flex justify-between"><span class="text-stone-400">Global XP Multiplier:</span> <span id="stat-xp" class="font-mono-num text-amber-300">+0%</span></div>
+              <div class="flex justify-between"><span class="text-stone-400">Rare Drop & Pet Luck:</span> <span id="stat-luck" class="font-mono-num text-purple-300">+0%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Wardrobe & Owned Equippable Armory -->
+      <div class="lg:col-span-6 osrs-bevel rounded-xl p-3 sm:p-4 flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2 border-b border-stone-700">
+          <h2 class="font-osrs text-base font-bold text-[#ffcf3f]">Owned Gear & Wardrobe</h2>
+          <select id="equip-slot-filter" onchange="renderOwnedGear()" class="bg-stone-900 border border-stone-700 rounded px-2.5 py-1 text-xs text-stone-200">
+            <option value="all">All Slots</option>
+            <option value="head">Head / Helms / Hats</option>
+            <option value="cape">Capes</option>
+            <option value="neck">Necklaces & Amulets</option>
+            <option value="weapon">Weapons & Tools</option>
+            <option value="body">Platebodies & Tops</option>
+            <option value="shield">Shields & Off-hands</option>
+            <option value="legs">Platelegs & Bottoms</option>
+            <option value="hands">Gloves & Bracelets</option>
+            <option value="feet">Boots</option>
+            <option value="ring">Rings</option>
+            <option value="ammo">Ammo / Blessings</option>
+            <option value="pet">Followers & Pets</option>
+          </select>
+        </div>
+        <div id="owned-gear-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[500px] overflow-y-auto pr-1">
+          <!-- Owned equippable items rendered here -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: BANK OF GIELINOR ==================== -->
+    <section id="tab-bank" class="tab-panel hidden osrs-bevel rounded-xl p-3 sm:p-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-stone-700">
+        <div>
+          <h2 class="font-osrs text-lg font-bold text-[#ffcf3f]">Bank of Gielinor</h2>
+          <p class="text-xs text-stone-400">
+            Total Bank Wealth (Market Value): <span id="bank-total-value" class="font-mono-num font-bold text-[#ffcf3f]">0 gp</span>
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="bank-search" oninput="renderBank()" type="text" placeholder="Search bank items..." class="bg-stone-950 border border-stone-700 rounded-lg px-3 py-1.5 text-xs text-stone-100" />
+          <select id="bank-filter" onchange="renderBank()" class="bg-stone-900 border border-stone-700 rounded-lg px-2.5 py-1.5 text-xs text-stone-200">
+            <option value="all">All Items</option>
+            <option value="equip">Equipment & Rares</option>
+            <option value="resources">Skilling Resources</option>
+            <option value="consumables">Food & Potions</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="bank-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2 max-h-[65vh] overflow-y-auto pr-1">
+        <!-- Bank items rendered here -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: GENERAL & SPECIALTY SHOP ==================== -->
+    <section id="tab-shop" class="tab-panel hidden osrs-bevel rounded-xl p-3 sm:p-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-stone-700">
+        <div>
+          <h2 class="font-osrs text-lg font-bold text-[#ffcf3f]">Varrock Grand Armory & Supply Emporium</h2>
+          <p class="text-xs text-stone-400">Purchase starter tools, tiered weapons & armor, skilling outfits, raw materials, and rare mystery crates.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="text-xs text-stone-400">Sort:</label>
+          <select id="shop-sort" onchange="renderShop()" class="bg-stone-900 border border-stone-700 rounded-lg px-2.5 py-1.5 text-xs text-stone-200">
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="lvl-asc">Level Requirement</option>
+            <option value="name-asc">Name (A-Z)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Category Tabs -->
+      <div id="shop-categories" class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-3">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div id="shop-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 max-h-[65vh] overflow-y-auto pr-1">
+        <!-- Shop items rendered here -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- SAVE / EXPORT / IMPORT MODAL -->
+  <div id="save-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="osrs-bevel rounded-xl max-w-lg w-full p-4 sm:p-5 space-y-3">
+      <div class="flex items-center justify-between border-b border-stone-700 pb-2">
+        <h3 class="font-osrs text-base font-bold text-[#ffcf3f]">Save Data & Offline Progress</h3>
+        <button onclick="closeSaveModal()" class="text-stone-400 hover:text-white text-lg">✕</button>
+      </div>
+      <p class="text-xs text-stone-300">
+        Your progress auto-saves continuously to browser storage and tracks true offline AFK skilling & Grand Exchange progress while closed. You can also export a backup string below.
+      </p>
+      <textarea id="save-export-box" rows="4" class="w-full bg-stone-950 border border-stone-700 rounded-lg p-2 text-[11px] font-mono-num text-stone-200" placeholder="Paste save code here to import..."></textarea>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex gap-2">
+          <button onclick="copySaveToClipboard()" class="osrs-btn rounded-lg px-3 py-1.5 text-xs font-bold">Copy Backup</button>
+          <button onclick="importSaveFromBox()" class="osrs-btn osrs-btn-green rounded-lg px-3 py-1.5 text-xs font-bold">Import Save</button>
+        </div>
+        <button onclick="confirmHardReset()" class="osrs-btn osrs-btn-red rounded-lg px-3 py-1.5 text-xs font-bold">Reset Account</button>
+      </div>
+      <div id="hard-reset-confirm" class="hidden bg-red-950/80 border border-red-600 rounded-lg p-2.5 text-xs text-red-200 flex items-center justify-between">
+        <span>Are you sure? All levels, gear, and coins will be wiped!</span>
+        <div class="flex gap-1.5">
+          <button onclick="executeHardReset()" class="px-2.5 py-1 rounded bg-red-600 text-white font-bold">Yes, Wipe</button>
+          <button onclick="document.getElementById('hard-reset-confirm').classList.add('hidden')" class="px-2.5 py-1 rounded bg-stone-800 text-stone-200">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. OSRS XP CURVE & CORE CONSTANTS
+    // =========================================================================
+    const XP_TABLE = [0, 0];
+    (function buildXPTable() {
+      let points = 0;
+      for (let lvl = 1; lvl <= 126; lvl++) {
+        points += Math.floor(lvl + 300 * Math.pow(2, lvl / 7));
+        if (lvl >= 1) {
+          XP_TABLE[lvl + 1] = Math.floor(points / 4);
+        }
+      }
+    })();
+
+    function getLevelForXP(xp) {
+      for (let lvl = 126; lvl >= 1; lvl--) {
+        if (xp >= XP_TABLE[lvl]) return lvl;
+      }
+      return 1;
+    }
+
+    function getVirtualLevel(xp) {
+      return getLevelForXP(xp);
+    }
+
+    function getDisplayLevel(xp) {
+      return Math.min(99, getLevelForXP(xp));
+    }
+
+    function formatNum(n) {
+      if (n === undefined || n === null || isNaN(n)) return '0';
+      return Math.floor(n).toLocaleString('en-US');
+    }
+
+    function formatCompact(n) {
+      if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+      if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+      if (n >= 1e4) return (n / 1e3).toFixed(1) + 'K';
+      return formatNum(n);
+    }
+
+    const SKILLS_LIST = [
+      { id: 'attack', name: 'Attack', icon: '⚔️', color: '#dc2626', cat: 'Combat' },
+      { id: 'hitpoints', name: 'Hitpoints', icon: '❤️', color: '#ef4444', cat: 'Combat' },
+      { id: 'mining', name: 'Mining', icon: '⛏️', color: '#78716c', cat: 'Gathering' },
+      { id: 'strength', name: 'Strength', icon: '💪', color: '#16a34a', cat: 'Combat' },
+      { id: 'agility', name: 'Agility', icon: '🏃', color: '#2563eb', cat: 'Support' },
+      { id: 'smithing', name: 'Smithing', icon: '🔨', color: '#a8a29e', cat: 'Artisan' },
+      { id: 'defence', name: 'Defence', icon: '🛡️', color: '#3b82f6', cat: 'Combat' },
+      { id: 'herblore', name: 'Herblore', icon: '🧪', color: '#15803d', cat: 'Artisan' },
+      { id: 'fishing', name: 'Fishing', icon: '🎣', color: '#0ea5e9', cat: 'Gathering' },
+      { id: 'ranged', name: 'Ranged', icon: '🏹', color: '#22c55e', cat: 'Combat' },
+      { id: 'thieving', name: 'Thieving', icon: '🎭', color: '#9333ea', cat: 'Support' },
+      { id: 'cooking', name: 'Cooking', icon: '🍖', color: '#ea580c', cat: 'Artisan' },
+      { id: 'prayer', name: 'Prayer', icon: '✨', color: '#eab308', cat: 'Combat' },
+      { id: 'crafting', name: 'Crafting', icon: '💎', color: '#d97706', cat: 'Artisan' },
+      { id: 'firemaking', name: 'Firemaking', icon: '🔥', color: '#f97316', cat: 'Artisan' },
+      { id: 'magic', name: 'Magic', icon: '🔮', color: '#6366f1', cat: 'Combat' },
+      { id: 'fletching', name: 'Fletching', icon: '🪶', color: '#0d9488', cat: 'Artisan' },
+      { id: 'woodcutting', name: 'Woodcutting', icon: '🪓', color: '#854d0e', cat: 'Gathering' },
+      { id: 'runecraft', name: 'Runecraft', icon: '🌀', color: '#ca8a04', cat: 'Artisan' },
+      { id: 'slayer', name: 'Slayer', icon: '💀', color: '#475569', cat: 'Combat' },
+      { id: 'farming', name: 'Farming', icon: '🌱', color: '#65a30d', cat: 'Gathering' },
+      { id: 'construction', name: 'Construction', icon: '🪚', color: '#b45309', cat: 'Artisan' },
+      { id: 'hunter', name: 'Hunter', icon: '🦊', color: '#92400e', cat: 'Gathering' }
+    ];
+
+    // =========================================================================
+    // 2. MASSIVE ITEM, ARMORY, RARES & EQUIPMENT DATABASE (170+ ITEMS)
+    // =========================================================================
+    const ITEMS = {};
+
+    function regItem(def) {
+      ITEMS[def.id] = {
+        tradeable: true,
+        rarity: 'common',
+        speedBonus: 0,
+        xpBonus: 0,
+        luckBonus: 0,
+        power: { melee: 0, ranged: 0, magic: 0, defence: 0 },
+        color: '#9ca3af',
+        accent: '#e5e7eb',
+        ...def
+      };
+    }
+
+    // --- ORES, BARS & GEMS ---
+    [
+      { id: 'rune_essence', name: 'Rune Essence', icon: '🪨', price: 18, cat: 'runes_herbs' },
+      { id: 'pure_essence', name: 'Pure Essence', icon: '💠', price: 32, cat: 'runes_herbs' },
+      { id: 'clay', name: 'Soft Clay', icon: '🧱', price: 65, cat: 'resources' },
+      { id: 'copper_ore', name: 'Copper Ore', icon: '🟠', price: 45, cat: 'resources' },
+      { id: 'tin_ore', name: 'Tin Ore', icon: '⚪', price: 48, cat: 'resources' },
+      { id: 'iron_ore', name: 'Iron Ore', icon: '🟤', price: 115, cat: 'resources' },
+      { id: 'silver_ore', name: 'Silver Ore', icon: '🥈', price: 140, cat: 'resources' },
+      { id: 'coal', name: 'Coal', icon: '⚫', price: 165, cat: 'resources' },
+      { id: 'gold_ore', name: 'Gold Ore', icon: '🟡', price: 240, cat: 'resources' },
+      { id: 'mithril_ore', name: 'Mithril Ore', icon: '🔵', price: 320, cat: 'resources' },
+      { id: 'adamantite_ore', name: 'Adamantite Ore', icon: '🟢', price: 980, cat: 'resources' },
+      { id: 'runite_ore', name: 'Runite Ore', icon: '🩵', price: 11200, cat: 'resources' },
+      { id: 'amethyst', name: 'Amethyst', icon: '🟣', price: 4200, cat: 'resources' },
+      { id: 'volcanic_ash', name: 'Volcanic Ash', icon: '🌋', price: 210, cat: 'resources' },
+      { id: 'bronze_bar', name: 'Bronze Bar', icon: '🟧', price: 130, cat: 'resources' },
+      { id: 'iron_bar', name: 'Iron Bar', icon: '🟫', price: 195, cat: 'resources' },
+      { id: 'steel_bar', name: 'Steel Bar', icon: '⬜', price: 540, cat: 'resources' },
+      { id: 'mithril_bar', name: 'Mithril Bar', icon: '🟦', price: 1050, cat: 'resources' },
+      { id: 'adamant_bar', name: 'Adamant Bar', icon: '🟩', price: 2450, cat: 'resources' },
+      { id: 'rune_bar', name: 'Rune Bar', icon: '💎', price: 13500, cat: 'resources' },
+      { id: 'uncut_sapphire', name: 'Uncut Sapphire', icon: '🔷', price: 450, cat: 'resources' },
+      { id: 'uncut_emerald', name: 'Uncut Emerald', icon: '💚', price: 820, cat: 'resources' },
+      { id: 'uncut_ruby', name: 'Uncut Ruby', icon: '❤️', price: 1650, cat: 'resources' },
+      { id: 'uncut_diamond', name: 'Uncut Diamond', icon: '💎', price: 3600, cat: 'resources' },
+      { id: 'uncut_dragonstone', name: 'Uncut Dragonstone', icon: '🔮', price: 14500, cat: 'resources' },
+      { id: 'uncut_onyx', name: 'Uncut Onyx', icon: '🖤', price: 2450000, cat: 'rares', rarity: 'rare' }
+    ].forEach(regItem);
+
+    // --- LOGS & PLANKS ---
+    [
+      { id: 'logs', name: 'Logs', icon: '🪵', price: 38, cat: 'resources' },
+      { id: 'oak_logs', name: 'Oak Logs', icon: '🪵', price: 85, cat: 'resources' },
+      { id: 'willow_logs', name: 'Willow Logs', icon: '🌿', price: 120, cat: 'resources' },
+      { id: 'teak_logs', name: 'Teak Logs', icon: '🪵', price: 260, cat: 'resources' },
+      { id: 'maple_logs', name: 'Maple Logs', icon: '🍁', price: 190, cat: 'resources' },
+      { id: 'mahogany_logs', name: 'Mahogany Logs', icon: '🪵', price: 490, cat: 'resources' },
+      { id: 'yew_logs', name: 'Yew Logs', icon: '🌲', price: 420, cat: 'resources' },
+      { id: 'magic_logs', name: 'Magic Logs', icon: '✨', price: 1180, cat: 'resources' },
+      { id: 'redwood_logs', name: 'Redwood Logs', icon: ' redwood', icon: '🌳', price: 950, cat: 'resources' },
+      { id: 'plank', name: 'Plank', icon: '🪜', price: 180, cat: 'runes_herbs' },
+      { id: 'oak_plank', name: 'Oak Plank', icon: '🪜', price: 480, cat: 'runes_herbs' },
+      { id: 'teak_plank', name: 'Teak Plank', icon: '🪜', price: 940, cat: 'runes_herbs' },
+      { id: 'mahogany_plank', name: 'Mahogany Plank', icon: '🪜', price: 1980, cat: 'runes_herbs' },
+      { id: 'bow_string', name: 'Bow String', icon: '🧵', price: 115, cat: 'runes_herbs' },
+      { id: 'feather', name: 'Feather', icon: '🪶', price: 6, cat: 'runes_herbs' },
+      { id: 'arrow_shaft', name: 'Arrow Shafts (x15)', icon: '🥢', price: 25, cat: 'runes_herbs' }
+    ].forEach(regItem);
+
+    // --- RAW & COOKED FISH / FOOD ---
+    [
+      { id: 'raw_shrimps', name: 'Raw Shrimps', icon: '🦐', price: 28, cat: 'resources' },
+      { id: 'raw_sardine', name: 'Raw Sardine', icon: '🐟', price: 36, cat: 'resources' },
+      { id: 'raw_trout', name: 'Raw Trout', icon: '🐟', price: 75, cat: 'resources' },
+      { id: 'raw_salmon', name: 'Raw Salmon', icon: '🐠', price: 110, cat: 'resources' },
+      { id: 'raw_tuna', name: 'Raw Tuna', icon: '🐟', price: 145, cat: 'resources' },
+      { id: 'raw_lobster', name: 'Raw Lobster', icon: '🦞', price: 230, cat: 'resources' },
+      { id: 'raw_swordfish', name: 'Raw Swordfish', icon: '🗡️', price: 380, cat: 'resources' },
+      { id: 'raw_monkfish', name: 'Raw Monkfish', icon: '🐡', price: 540, cat: 'resources' },
+      { id: 'raw_karambwan', name: 'Raw Karambwan', icon: '🐙', price: 720, cat: 'resources' },
+      { id: 'raw_shark', name: 'Raw Shark', icon: '🦈', price: 960, cat: 'resources' },
+      { id: 'raw_anglerfish', name: 'Raw Anglerfish', icon: '🐡', price: 1680, cat: 'resources' },
+      { id: 'raw_dark_crab', name: 'Raw Dark Crab', icon: '🦀', price: 1520, cat: 'resources' },
+      { id: 'shrimps', name: 'Shrimps', icon: '🍤', price: 42, cat: 'resources', consumable: true },
+      { id: 'trout', name: 'Trout', icon: '🐟', price: 95, cat: 'resources', consumable: true },
+      { id: 'lobster', name: 'Lobster', icon: '🦞', price: 290, cat: 'resources', consumable: true },
+      { id: 'monkfish', name: 'Monkfish', icon: '🐡', price: 650, cat: 'resources', consumable: true },
+      { id: 'karambwan', name: 'Cooked Karambwan', icon: '🐙', price: 890, cat: 'resources', consumable: true },
+      { id: 'shark', name: 'Shark', icon: '🦈', price: 1180, cat: 'resources', consumable: true },
+      { id: 'anglerfish', name: 'Anglerfish', icon: '🐡', price: 2050, cat: 'resources', consumable: true }
+    ].forEach(regItem);
+
+    // --- HERBS, RUNES, BONES, HIDES & SLAYER LOOT ---
+    [
+      { id: 'guam_leaf', name: 'Guam Leaf', icon: '🌿', price: 85, cat: 'runes_herbs' },
+      { id: 'ranarr_weed', name: 'Ranarr Weed', icon: '🌿', price: 6800, cat: 'runes_herbs' },
+      { id: 'snapdragon', name: 'Snapdragon', icon: '🌺', price: 8900, cat: 'runes_herbs' },
+      { id: 'torstol', name: 'Torstol', icon: '🍀', price: 7400, cat: 'runes_herbs' },
+      { id: 'vial_of_water', name: 'Vial of Water', icon: '🧪', price: 15, cat: 'runes_herbs' },
+      { id: 'prayer_potion', name: 'Prayer Potion (4)', icon: '🧪', price: 9400, cat: 'runes_herbs', consumable: true },
+      { id: 'super_restore', name: 'Super Restore (4)', icon: '🧪', price: 12200, cat: 'runes_herbs', consumable: true },
+      { id: 'super_combat', name: 'Super Combat Potion (4)', icon: '⚗️', price: 16500, cat: 'runes_herbs', consumable: true },
+      { id: 'air_rune', name: 'Air Rune', icon: '💨', price: 6, cat: 'runes_herbs' },
+      { id: 'fire_rune', name: 'Fire Rune', icon: '🔥', price: 6, cat: 'runes_herbs' },
+      { id: 'chaos_rune', name: 'Chaos Rune', icon: '🌀', price: 95, cat: 'runes_herbs' },
+      { id: 'nature_rune', name: 'Nature Rune', icon: '🍃', price: 185, cat: 'runes_herbs' },
+      { id: 'death_rune', name: 'Death Rune', icon: '💀', price: 215, cat: 'runes_herbs' },
+      { id: 'blood_rune', name: 'Blood Rune', icon: '🩸', price: 340, cat: 'runes_herbs' },
+      { id: 'wrath_rune', name: 'Wrath Rune', icon: '☄️', price: 480, cat: 'runes_herbs' },
+      { id: 'bones', name: 'Bones', icon: '🦴', price: 65, cat: 'runes_herbs' },
+      { id: 'big_bones', name: 'Big Bones', icon: '🦴', price: 340, cat: 'runes_herbs' },
+      { id: 'dragon_bones', name: 'Dragon Bones', icon: '🦴', price: 2850, cat: 'runes_herbs' },
+      { id: 'superior_dragon_bones', name: 'Superior Dragon Bones', icon: '🦴', price: 13800, cat: 'runes_herbs' },
+      { id: 'cowhide', name: 'Cowhide', icon: '🐄', price: 135, cat: 'resources' },
+      { id: 'green_dragonhide', name: 'Green Dragonhide', icon: '🐉', price: 1620, cat: 'resources' },
+      { id: 'black_dragonhide', name: 'Black Dragonhide', icon: '🐲', price: 3150, cat: 'resources' },
+      { id: 'chinchompa', name: 'Red Chinchompa', icon: '🐹', price: 1450, cat: 'resources' },
+      { id: 'black_chinchompa', name: 'Black Chinchompa', icon: '🐭', price: 3250, cat: 'resources' },
+      { id: 'zulrah_scales', name: "Zulrah's Scales (x100)", icon: '🐍', price: 18500, cat: 'rares' },
+      { id: 'draconic_visage', name: 'Draconic Visage', icon: '🐲', price: 4800000, cat: 'rares', rarity: 'rare' }
+    ].forEach(regItem);
+
+    // --- MASSIVE ARMORY: WEAPONS, TOOLS, ARMOR, SKILLING OUTFITS, CAPES, JEWELRY & RARES ---
+    const GEAR_CATALOG = [
+      // WEAPONS & TOOLS (Realistic OSRS 1x efficiency & outfit XP bonuses)
+      { id: 'bronze_scimitar', name: 'Bronze Scimitar', icon: '🗡️', slot: 'weapon', skillReq: { attack: 1 }, price: 120, cat: 'weapons', shopCat: 'melee', power: { melee: 8 }, speedBonus: 0.01, color: '#8c5828', accent: '#b87a3d' },
+      { id: 'iron_scimitar', name: 'Iron Scimitar', icon: '🗡️', slot: 'weapon', skillReq: { attack: 1 }, price: 380, cat: 'weapons', shopCat: 'melee', power: { melee: 14 }, speedBonus: 0.02, color: '#6b7280', accent: '#9ca3af' },
+      { id: 'steel_scimitar', name: 'Steel Scimitar', icon: '🗡️', slot: 'weapon', skillReq: { attack: 5 }, price: 950, cat: 'weapons', shopCat: 'melee', power: { melee: 22 }, speedBonus: 0.03, color: '#9ca3af', accent: '#d1d5db' },
+      { id: 'mithril_scimitar', name: 'Mithril Scimitar', icon: '🗡️', slot: 'weapon', skillReq: { attack: 20 }, price: 2600, cat: 'weapons', shopCat: 'melee', power: { melee: 34 }, speedBonus: 0.04, color: '#2563eb', accent: '#60a5fa' },
+      { id: 'adamant_scimitar', name: 'Adamant Scimitar', icon: '🗡️', slot: 'weapon', skillReq: { attack: 30 }, price: 7800, cat: 'weapons', shopCat: 'melee', power: { melee: 48 }, speedBonus: 0.05, color: '#15803d', accent: '#4ade80' },
+      { id: 'rune_scimitar', name: 'Rune Scimitar', icon: '⚔️', slot: 'weapon', skillReq: { attack: 40 }, price: 24500, cat: 'weapons', shopCat: 'melee', power: { melee: 68 }, speedBonus: 0.07, color: '#0284c7', accent: '#38bdf8' },
+      { id: 'dragon_scimitar', name: 'Dragon Scimitar', icon: '🗡️', slot: 'weapon', skillReq: { attack: 60 }, price: 105000, cat: 'weapons', shopCat: 'melee', power: { melee: 96 }, speedBonus: 0.09, color: '#dc2626', accent: '#f87171' },
+      { id: 'abyssal_whip', name: 'Abyssal Whip', icon: '〰️', slot: 'weapon', skillReq: { attack: 70 }, price: 1850000, cat: 'weapons', shopCat: 'melee', rarity: 'rare', power: { melee: 135 }, speedBonus: 0.12, xpBonus: 0.01, color: '#7f1d1d', accent: '#ef4444' },
+      { id: 'armadyl_godsword', name: 'Armadyl Godsword', icon: '⚔️', slot: 'weapon', skillReq: { attack: 75 }, price: 14500000, cat: 'weapons', shopCat: 'melee', rarity: 'rare', power: { melee: 185 }, speedBonus: 0.13, xpBonus: 0.01, color: '#e5e7eb', accent: '#fbbf24' },
+      { id: 'ghrazi_rapier', name: 'Ghrazi Rapier', icon: '🤺', slot: 'weapon', skillReq: { attack: 80 }, price: 48000000, cat: 'rares', shopCat: 'melee', rarity: 'ultra', power: { melee: 225 }, speedBonus: 0.15, xpBonus: 0.02, color: '#991b1b', accent: '#fca5a5' },
+      { id: 'osmumtens_fang', name: "Osmumten's Fang", icon: '🗡️', slot: 'weapon', skillReq: { attack: 82 }, price: 24000000, cat: 'rares', shopCat: 'melee', rarity: 'ultra', power: { melee: 245 }, speedBonus: 0.16, luckBonus: 0.04, color: '#d97706', accent: '#fde047' },
+      { id: 'scythe_of_vitur', name: 'Scythe of Vitur', icon: '🪓', slot: 'weapon', skillReq: { attack: 85, strength: 85 }, price: 950000000, cat: 'rares', shopCat: 'rares', rarity: 'legendary', power: { melee: 340 }, speedBonus: 0.20, xpBonus: 0.03, luckBonus: 0.08, color: '#450a0a', accent: '#ff2e2e' },
+
+      // RANGED & MAGIC WEAPONS
+      { id: 'magic_shortbow', name: 'Magic Shortbow', icon: '🏹', slot: 'weapon', skillReq: { ranged: 50 }, price: 4500, cat: 'weapons', shopCat: 'ranged_magic', power: { ranged: 72 }, speedBonus: 0.08, color: '#0369a1', accent: '#7dd3fc' },
+      { id: 'toxic_blowpipe', name: 'Toxic Blowpipe', icon: '🎋', slot: 'weapon', skillReq: { ranged: 75 }, price: 4200000, cat: 'weapons', shopCat: 'ranged_magic', rarity: 'rare', power: { ranged: 165 }, speedBonus: 0.15, xpBonus: 0.01, color: '#065f46', accent: '#34d399' },
+      { id: 'bow_of_faerdhinen', name: 'Bow of Faerdhinen', icon: '🏹', slot: 'weapon', skillReq: { ranged: 80 }, price: 115000000, cat: 'rares', shopCat: 'ranged_magic', rarity: 'ultra', power: { ranged: 255 }, speedBonus: 0.18, xpBonus: 0.02, color: '#0891b2', accent: '#67e8f9' },
+      { id: 'twisted_bow', name: 'Twisted Bow', icon: '🏹', slot: 'weapon', skillReq: { ranged: 85 }, price: 1450000000, cat: 'rares', shopCat: 'rares', rarity: 'legendary', power: { ranged: 360 }, speedBonus: 0.22, xpBonus: 0.03, luckBonus: 0.10, color: '#14532d', accent: '#86efac' },
+      { id: 'trident_of_the_swamp', name: 'Trident of the Swamp', icon: '🔱', slot: 'weapon', skillReq: { magic: 75 }, price: 4900000, cat: 'weapons', shopCat: 'ranged_magic', rarity: 'rare', power: { magic: 168 }, speedBonus: 0.14, xpBonus: 0.01, color: '#115e59', accent: '#2dd4bf' },
+      { id: 'sanguinesti_staff', name: 'Sanguinesti Staff', icon: '🪄', slot: 'weapon', skillReq: { magic: 80 }, price: 68000000, cat: 'rares', shopCat: 'ranged_magic', rarity: 'ultra', power: { magic: 245 }, speedBonus: 0.17, xpBonus: 0.02, color: '#881337', accent: '#fb7185' },
+      { id: 'tumekens_shadow', name: "Tumeken's Shadow", icon: '☀️', slot: 'weapon', skillReq: { magic: 85 }, price: 1380000000, cat: 'rares', shopCat: 'rares', rarity: 'legendary', power: { magic: 355 }, speedBonus: 0.22, xpBonus: 0.03, luckBonus: 0.10, color: '#b45309', accent: '#fef08a' },
+
+      // SKILLING TOOLS (Pickaxes & Axes — Authentic OSRS speed increments)
+      { id: 'rune_pickaxe', name: 'Rune Pickaxe', icon: '⛏️', slot: 'weapon', skillReq: { mining: 41 }, price: 32000, cat: 'weapons', shopCat: 'tools', power: { melee: 32 }, speedBonus: 0.08, xpBonus: 0.01, color: '#0284c7', accent: '#7dd3fc' },
+      { id: 'dragon_pickaxe', name: 'Dragon Pickaxe', icon: '⛏️', slot: 'weapon', skillReq: { mining: 61 }, price: 3400000, cat: 'weapons', shopCat: 'tools', rarity: 'rare', power: { melee: 55 }, speedBonus: 0.14, xpBonus: 0.02, color: '#dc2626', accent: '#fca5a5' },
+      { id: 'crystal_pickaxe', name: 'Crystal Pickaxe', icon: '⛏️', slot: 'weapon', skillReq: { mining: 71 }, price: 38000000, cat: 'rares', shopCat: 'tools', rarity: 'ultra', power: { melee: 75 }, speedBonus: 0.19, xpBonus: 0.03, color: '#06b6d4', accent: '#cffafe' },
+      { id: 'rune_axe', name: 'Rune Axe', icon: '🪓', slot: 'weapon', skillReq: { woodcutting: 41 }, price: 18000, cat: 'weapons', shopCat: 'tools', power: { melee: 30 }, speedBonus: 0.08, xpBonus: 0.01, color: '#0284c7', accent: '#7dd3fc' },
+      { id: 'dragon_axe', name: 'Dragon Axe', icon: '🪓', slot: 'weapon', skillReq: { woodcutting: 61 }, price: 195000, cat: 'weapons', shopCat: 'tools', rarity: 'rare', power: { melee: 52 }, speedBonus: 0.14, xpBonus: 0.02, color: '#dc2626', accent: '#fca5a5' },
+      { id: 'crystal_axe', name: 'Crystal Axe', icon: '🪓', slot: 'weapon', skillReq: { woodcutting: 71 }, price: 32000000, cat: 'rares', shopCat: 'tools', rarity: 'ultra', power: { melee: 72 }, speedBonus: 0.19, xpBonus: 0.03, color: '#06b6d4', accent: '#cffafe' },
+
+      // ARMOR SETS: BRONZE -> RUNE -> DRAGON -> BANDOS -> TORVA
+      { id: 'bronze_full_helm', name: 'Bronze Full Helm', icon: '🪖', slot: 'head', skillReq: { defence: 1 }, price: 110, cat: 'armor', shopCat: 'melee', power: { defence: 8 }, color: '#8c5828', accent: '#b87a3d' },
+      { id: 'bronze_platebody', name: 'Bronze Platebody', icon: '🦺', slot: 'body', skillReq: { defence: 1 }, price: 240, cat: 'armor', shopCat: 'melee', power: { defence: 18 }, color: '#8c5828', accent: '#b87a3d' },
+      { id: 'bronze_platelegs', name: 'Bronze Platelegs', icon: '👖', slot: 'legs', skillReq: { defence: 1 }, price: 180, cat: 'armor', shopCat: 'melee', power: { defence: 12 }, color: '#8c5828', accent: '#b87a3d' },
+
+      { id: 'rune_full_helm', name: 'Rune Full Helm', icon: '🪖', slot: 'head', skillReq: { defence: 40 }, price: 21000, cat: 'armor', shopCat: 'melee', power: { defence: 42 }, speedBonus: 0.01, color: '#0284c7', accent: '#38bdf8' },
+      { id: 'rune_platebody', name: 'Rune Platebody', icon: '🦺', slot: 'body', skillReq: { defence: 40 }, price: 42000, cat: 'armor', shopCat: 'melee', power: { defence: 88 }, speedBonus: 0.01, color: '#0284c7', accent: '#38bdf8' },
+      { id: 'rune_platelegs', name: 'Rune Platelegs', icon: '👖', slot: 'legs', skillReq: { defence: 40 }, price: 38000, cat: 'armor', shopCat: 'melee', power: { defence: 64 }, speedBonus: 0.01, color: '#0284c7', accent: '#38bdf8' },
+      { id: 'rune_kiteshield', name: 'Rune Kiteshield', icon: '🛡️', slot: 'shield', skillReq: { defence: 40 }, price: 34000, cat: 'armor', shopCat: 'melee', power: { defence: 56 }, color: '#0284c7', accent: '#38bdf8' },
+
+      { id: 'dragon_med_helm', name: 'Dragon Full Helm', icon: '🪖', slot: 'head', skillReq: { defence: 60 }, price: 650000, cat: 'armor', shopCat: 'melee', rarity: 'rare', power: { defence: 68, melee: 8 }, speedBonus: 0.02, color: '#b91c1c', accent: '#f87171' },
+      { id: 'dragon_platebody', name: 'Dragon Platebody', icon: '🦺', slot: 'body', skillReq: { defence: 60 }, price: 2400000, cat: 'armor', shopCat: 'melee', rarity: 'rare', power: { defence: 132, melee: 12 }, speedBonus: 0.02, color: '#b91c1c', accent: '#f87171' },
+      { id: 'dragon_platelegs', name: 'Dragon Platelegs', icon: '👖', slot: 'legs', skillReq: { defence: 60 }, price: 220000, cat: 'armor', shopCat: 'melee', power: { defence: 96, melee: 6 }, speedBonus: 0.02, color: '#b91c1c', accent: '#f87171' },
+      { id: 'dragon_defender', name: 'Dragon Defender', icon: '🗡️', slot: 'shield', skillReq: { defence: 60, attack: 60 }, price: 450000, cat: 'armor', shopCat: 'melee', rarity: 'rare', power: { melee: 44, defence: 36 }, speedBonus: 0.04, color: '#991b1b', accent: '#fca5a5' },
+
+      { id: 'helm_of_neitiznot', name: 'Neitiznot Faceguard', icon: '🪖', slot: 'head', skillReq: { defence: 70 }, price: 18500000, cat: 'armor', shopCat: 'melee', rarity: 'rare', power: { melee: 28, defence: 78 }, speedBonus: 0.03, xpBonus: 0.01, color: '#d6d3d1', accent: '#f59e0b' },
+      { id: 'bandos_chestplate', name: 'Bandos Chestplate', icon: '🦺', slot: 'body', skillReq: { defence: 65 }, price: 28500000, cat: 'armor', shopCat: 'melee', rarity: 'rare', power: { melee: 36, defence: 158 }, speedBonus: 0.04, xpBonus: 0.01, color: '#57534e', accent: '#d6d3d1' },
+      { id: 'bandos_tassets', name: 'Bandos Tassets', icon: '👖', slot: 'legs', skillReq: { defence: 65 }, price: 21500000, cat: 'armor', shopCat: 'melee', rarity: 'rare', power: { melee: 28, defence: 118 }, speedBonus: 0.03, xpBonus: 0.01, color: '#57534e', accent: '#d6d3d1' },
+
+      { id: 'torva_full_helm', name: 'Torva Full Helm', icon: '🪖', slot: 'head', skillReq: { defence: 80 }, price: 265000000, cat: 'rares', shopCat: 'rares', rarity: 'ultra', power: { melee: 52, defence: 115 }, speedBonus: 0.05, xpBonus: 0.02, color: '#3f3f46', accent: '#ef4444' },
+      { id: 'torva_platebody', name: 'Torva Platebody', icon: '🦺', slot: 'body', skillReq: { defence: 80 }, price: 420000000, cat: 'rares', shopCat: 'rares', rarity: 'ultra', power: { melee: 68, defence: 215 }, speedBonus: 0.06, xpBonus: 0.02, color: '#3f3f46', accent: '#ef4444' },
+      { id: 'torva_platelegs', name: 'Torva Platelegs', icon: '👖', slot: 'legs', skillReq: { defence: 80 }, price: 340000000, cat: 'rares', shopCat: 'rares', rarity: 'ultra', power: { melee: 56, defence: 168 }, speedBonus: 0.05, xpBonus: 0.02, color: '#3f3f46', accent: '#ef4444' },
+
+      // RANGED & MAGIC ARMOR SETS
+      { id: 'armadyl_helmet', name: 'Armadyl Helmet', icon: '🦅', slot: 'head', skillReq: { defence: 70, ranged: 70 }, price: 8500000, cat: 'armor', shopCat: 'ranged_magic', rarity: 'rare', power: { ranged: 28, defence: 64 }, speedBonus: 0.03, color: '#cbd5e1', accent: '#eab308' },
+      { id: 'armadyl_chestplate', name: 'Armadyl Chestplate', icon: '🦺', slot: 'body', skillReq: { defence: 70, ranged: 70 }, price: 39000000, cat: 'armor', shopCat: 'ranged_magic', rarity: 'rare', power: { ranged: 56, defence: 132 }, speedBonus: 0.04, xpBonus: 0.01, color: '#cbd5e1', accent: '#eab308' },
+      { id: 'armadyl_chainskirt', name: 'Armadyl Chainskirt', icon: '👖', slot: 'legs', skillReq: { defence: 70, ranged: 70 }, price: 34000000, cat: 'armor', shopCat: 'ranged_magic', rarity: 'rare', power: { ranged: 44, defence: 98 }, speedBonus: 0.03, xpBonus: 0.01, color: '#cbd5e1', accent: '#eab308' },
+
+      { id: 'ancestral_hat', name: 'Ancestral Hat', icon: '🧙', slot: 'head', skillReq: { defence: 65, magic: 75 }, price: 54000000, cat: 'rares', shopCat: 'ranged_magic', rarity: 'ultra', power: { magic: 38, defence: 45 }, speedBonus: 0.04, xpBonus: 0.01, color: '#1e3a8a', accent: '#38bdf8' },
+      { id: 'ancestral_robe_top', name: 'Ancestral Robe Top', icon: '👘', slot: 'body', skillReq: { defence: 65, magic: 75 }, price: 145000000, cat: 'rares', shopCat: 'ranged_magic', rarity: 'ultra', power: { magic: 68, defence: 88 }, speedBonus: 0.05, xpBonus: 0.02, color: '#1e3a8a', accent: '#38bdf8' },
+      { id: 'ancestral_robe_bottom', name: 'Ancestral Robe Bottom', icon: '👖', slot: 'legs', skillReq: { defence: 65, magic: 75 }, price: 118000000, cat: 'rares', shopCat: 'ranged_magic', rarity: 'ultra', power: { magic: 52, defence: 68 }, speedBonus: 0.04, xpBonus: 0.02, color: '#1e3a8a', accent: '#38bdf8' },
+
+      // SKILLING OUTFITS (Authentic OSRS +2.5% set XP bonuses!)
+      { id: 'prospector_helmet', name: 'Prospector Helmet', icon: '⛑️', slot: 'head', skillReq: { mining: 30 }, price: 180000, cat: 'armor', shopCat: 'outfits', xpBonus: 0.01, speedBonus: 0.02, color: '#ca8a04', accent: '#fef08a' },
+      { id: 'prospector_jacket', name: 'Prospector Jacket', icon: '🧥', slot: 'body', skillReq: { mining: 30 }, price: 240000, cat: 'armor', shopCat: 'outfits', xpBonus: 0.015, speedBonus: 0.02, color: '#854d0e', accent: '#eab308' },
+      { id: 'lumberjack_hat', name: 'Lumberjack Hat', icon: '🎩', slot: 'head', skillReq: { woodcutting: 30 }, price: 165000, cat: 'armor', shopCat: 'outfits', xpBonus: 0.01, speedBonus: 0.02, color: '#7f1d1d', accent: '#fbbf24' },
+      { id: 'lumberjack_top', name: 'Lumberjack Top', icon: '👕', slot: 'body', skillReq: { woodcutting: 30 }, price: 210000, cat: 'armor', shopCat: 'outfits', xpBonus: 0.015, speedBonus: 0.02, color: '#991b1b', accent: '#1e293b' },
+      { id: 'angler_hat', name: 'Angler Hat', icon: '🧢', slot: 'head', skillReq: { fishing: 30 }, price: 175000, cat: 'armor', shopCat: 'outfits', xpBonus: 0.01, speedBonus: 0.02, color: '#0369a1', accent: '#bae6fd' },
+      { id: 'angler_top', name: 'Angler Top', icon: '🦺', slot: 'body', skillReq: { fishing: 30 }, price: 225000, cat: 'armor', shopCat: 'outfits', xpBonus: 0.015, speedBonus: 0.02, color: '#075985', accent: '#e0f2fe' },
+      { id: 'graceful_hood', name: 'Graceful Hood', icon: '🥷', slot: 'head', skillReq: { agility: 25 }, price: 320000, cat: 'armor', shopCat: 'outfits', xpBonus: 0.01, speedBonus: 0.03, color: '#f5f5f4', accent: '#ef4444' },
+      { id: 'graceful_top', name: 'Graceful Top', icon: '🥋', slot: 'body', skillReq: { agility: 25 }, price: 420000, cat: 'armor', shopCat: 'outfits', xpBonus: 0.01, speedBonus: 0.04, color: '#f5f5f4', accent: '#ef4444' },
+      { id: 'graceful_legs', name: 'Graceful Legs', icon: '👖', slot: 'legs', skillReq: { agility: 25 }, price: 380000, cat: 'armor', shopCat: 'outfits', xpBonus: 0.01, speedBonus: 0.03, color: '#f5f5f4', accent: '#ef4444' },
+
+      // CAPES, GLOVES, BOOTS, JEWELRY & AMMO
+      { id: 'obsidian_cape', name: 'Obsidian Cape', icon: '🧣', slot: 'cape', skillReq: {}, price: 780000, cat: 'armor', shopCat: 'jewelry', power: { defence: 24 }, speedBonus: 0.02, color: '#18181b', accent: '#dc2626' },
+      { id: 'fire_cape', name: 'Fire Cape', icon: '🔥', slot: 'cape', skillReq: { hitpoints: 60 }, price: 4500000, cat: 'armor', shopCat: 'jewelry', rarity: 'rare', power: { melee: 28, defence: 32 }, speedBonus: 0.04, xpBonus: 0.01, color: '#ea580c', accent: '#fde047' },
+      { id: 'infernal_cape', name: 'Infernal Cape', icon: '🌋', slot: 'cape', skillReq: { hitpoints: 80, slayer: 75 }, price: 85000000, cat: 'rares', shopCat: 'rares', rarity: 'legendary', power: { melee: 56, defence: 52 }, speedBonus: 0.07, xpBonus: 0.02, luckBonus: 0.05, color: '#7f1d1d', accent: '#fb923c' },
+      { id: 'max_cape', name: 'Cape of Accomplishment', icon: '👑', slot: 'cape', skillReq: {}, price: 2277000, cat: 'rares', shopCat: 'jewelry', rarity: 'ultra', power: { melee: 40, ranged: 40, magic: 40, defence: 45 }, speedBonus: 0.06, xpBonus: 0.03, luckBonus: 0.08, color: '#b91c1c', accent: '#facc15' },
+
+      { id: 'amulet_of_glory', name: 'Amulet of Glory', icon: '📿', slot: 'neck', skillReq: {}, price: 14500, cat: 'armor', shopCat: 'jewelry', power: { melee: 16, ranged: 16, magic: 16, defence: 12 }, speedBonus: 0.02, luckBonus: 0.03, color: '#a855f7', accent: '#facc15' },
+      { id: 'amulet_of_fury', name: 'Amulet of Fury', icon: '📿', slot: 'neck', skillReq: { hitpoints: 50 }, price: 2650000, cat: 'armor', shopCat: 'jewelry', rarity: 'rare', power: { melee: 28, ranged: 28, magic: 28, defence: 24 }, speedBonus: 0.03, xpBonus: 0.01, luckBonus: 0.04, color: '#dc2626', accent: '#18181b' },
+      { id: 'amulet_of_torture', name: 'Amulet of Torture', icon: '📿', slot: 'neck', skillReq: { hitpoints: 75 }, price: 17500000, cat: 'rares', shopCat: 'jewelry', rarity: 'ultra', power: { melee: 48, defence: 16 }, speedBonus: 0.05, xpBonus: 0.02, color: '#ea580c', accent: '#fef08a' },
+
+      { id: 'barrows_gloves', name: 'Barrows Gloves', icon: '🧤', slot: 'hands', skillReq: { defence: 40 }, price: 130000, cat: 'armor', shopCat: 'jewelry', rarity: 'rare', power: { melee: 24, ranged: 24, magic: 18, defence: 24 }, speedBonus: 0.03, xpBonus: 0.01, color: '#78350f', accent: '#d97706' },
+      { id: 'ferocious_gloves', name: 'Ferocious Gloves', icon: '🧤', slot: 'hands', skillReq: { defence: 80, attack: 80 }, price: 11200000, cat: 'rares', shopCat: 'jewelry', rarity: 'ultra', power: { melee: 42, defence: 18 }, speedBonus: 0.04, xpBonus: 0.02, color: '#7f1d1d', accent: '#f87171' },
+
+      { id: 'dragon_boots', name: 'Dragon Boots', icon: '👢', slot: 'feet', skillReq: { defence: 60 }, price: 240000, cat: 'armor', shopCat: 'jewelry', power: { melee: 18, defence: 28 }, speedBonus: 0.02, color: '#b91c1c', accent: '#f87171' },
+      { id: 'primordial_boots', name: 'Primordial Boots', icon: '👢', slot: 'feet', skillReq: { defence: 75, strength: 75 }, price: 29500000, cat: 'rares', shopCat: 'jewelry', rarity: 'ultra', power: { melee: 34, defence: 42 }, speedBonus: 0.04, xpBonus: 0.01, color: '#991b1b', accent: '#fca5a5' },
+
+      { id: 'berserker_ring', name: 'Berserker Ring (i)', icon: '💍', slot: 'ring', skillReq: {}, price: 3800000, cat: 'armor', shopCat: 'jewelry', rarity: 'rare', power: { melee: 24 }, speedBonus: 0.03, xpBonus: 0.01, color: '#dc2626', accent: '#facc15' },
+      { id: 'ring_of_wealth', name: 'Ring of Wealth (i)', icon: '💍', slot: 'ring', skillReq: {}, price: 125000, cat: 'armor', shopCat: 'jewelry', luckBonus: 0.15, xpBonus: 0.01, color: '#eab308', accent: '#fef08a' },
+      { id: 'rada_blessing', name: "Rada's Blessing 4", icon: '📜', slot: 'ammo', skillReq: {}, price: 450000, cat: 'armor', shopCat: 'jewelry', xpBonus: 0.02, speedBonus: 0.02, luckBonus: 0.05, color: '#16a34a', accent: '#bbf7d0' },
+
+      // COSMETIC / ULTRA RARES & PARTYHATS
+      { id: 'blue_partyhat', name: 'Blue Partyhat', icon: '👑', slot: 'head', skillReq: {}, price: 450000000, cat: 'rares', shopCat: 'rares', rarity: 'legendary', xpBonus: 0.02, luckBonus: 0.15, speedBonus: 0.03, color: '#2563eb', accent: '#93c5fd' },
+      { id: 'red_partyhat', name: 'Red Partyhat', icon: '👑', slot: 'head', skillReq: {}, price: 320000000, cat: 'rares', shopCat: 'rares', rarity: 'legendary', xpBonus: 0.02, luckBonus: 0.12, speedBonus: 0.03, color: '#dc2626', accent: '#fca5a5' },
+      { id: 'white_partyhat', name: 'White Partyhat', icon: '👑', slot: 'head', skillReq: {}, price: 390000000, cat: 'rares', shopCat: 'rares', rarity: 'legendary', xpBonus: 0.02, luckBonus: 0.14, speedBonus: 0.03, color: '#f8fafc', accent: '#e2e8f0' },
+      { id: 'santa_hat', name: 'Santa Hat', icon: '🎅', slot: 'head', skillReq: {}, price: 185000000, cat: 'rares', shopCat: 'rares', rarity: 'ultra', xpBonus: 0.01, luckBonus: 0.10, speedBonus: 0.02, color: '#dc2626', accent: '#ffffff' },
+      { id: 'green_halloween_mask', name: "Green H'ween Mask", icon: '👺', slot: 'head', skillReq: {}, price: 140000000, cat: 'rares', shopCat: 'rares', rarity: 'ultra', xpBonus: 0.01, luckBonus: 0.09, speedBonus: 0.02, color: '#16a34a', accent: '#86efac' },
+      { id: 'third_age_platebody', name: '3rd Age Platebody', icon: '🛡️', slot: 'body', skillReq: { defence: 65 }, price: 780000000, cat: 'rares', shopCat: 'rares', rarity: 'legendary', power: { defence: 165, melee: 28 }, xpBonus: 0.02, luckBonus: 0.12, speedBonus: 0.04, color: '#f1f5f9', accent: '#38bdf8' },
+      { id: 'third_age_longsword', name: '3rd Age Longsword', icon: '🗡️', slot: 'weapon', skillReq: { attack: 65 }, price: 1150000000, cat: 'rares', shopCat: 'rares', rarity: 'legendary', power: { melee: 195 }, xpBonus: 0.02, luckBonus: 0.12, speedBonus: 0.12, color: '#f8fafc', accent: '#38bdf8' },
+
+      // SKILLING & BOSS PETS
+      { id: 'pet_rock_golem', name: 'Rock Golem Pet', icon: '🪨', slot: 'pet', skillReq: {}, price: 25000000, cat: 'rares', shopCat: 'rares', rarity: 'ultra', xpBonus: 0.01, luckBonus: 0.08, color: '#78716c', accent: '#38bdf8' },
+      { id: 'pet_beaver', name: 'Beaver Pet', icon: '🦫', slot: 'pet', skillReq: {}, price: 22000000, cat: 'rares', shopCat: 'rares', rarity: 'ultra', xpBonus: 0.01, speedBonus: 0.02, color: '#92400e', accent: '#fcd34d' },
+      { id: 'pet_heron', name: 'Heron Pet', icon: '🦩', slot: 'pet', skillReq: {}, price: 24000000, cat: 'rares', shopCat: 'rares', rarity: 'ultra', xpBonus: 0.01, luckBonus: 0.07, color: '#e2e8f0', accent: '#f97316' },
+      { id: 'pet_vorki', name: 'Vorki Pet', icon: '🐉', slot: 'pet', skillReq: {}, price: 95000000, cat: 'rares', shopCat: 'rares', rarity: 'legendary', xpBonus: 0.02, luckBonus: 0.12, speedBonus: 0.03, color: '#0284c7', accent: '#7dd3fc' },
+      { id: 'pet_olmlet', name: 'Olmlet Pet', icon: '🦎', slot: 'pet', skillReq: {}, price: 145000000, cat: 'rares', shopCat: 'rares', rarity: 'legendary', xpBonus: 0.02, luckBonus: 0.15, speedBonus: 0.03, color: '#f8fafc', accent: '#22c55e' }
+    ];
+
+    GEAR_CATALOG.forEach(regItem);
+
+    // =========================================================================
+    // 3. AUTHENTIC 1x REAL IN-GAME OSRS XP RATES & TICK DURATIONS (ALL 23 SKILLS)
+    // =========================================================================
+    // Calibrated directly to OSRS Wiki XP/hr benchmarks (0.6s tick multiples):
+    // - Early gathering/combat: ~8k - 22k XP/hr
+    // - Mid AFK (Yews, Lobsters, Coal, Crabs): ~30k - 65k XP/hr
+    // - High-level AFK/Active (Redwoods, Karambwans, Bloods, NMZ): ~75k - 145k XP/hr
+    // - Expensive Buyables (Dragon Bones Altar, Mahogany Tables, Wines, Darts): ~220k - 380k XP/hr
+    const TRAINING_METHODS = {
+      mining: [
+        { id: 'mine_rune_ess', name: 'Rune Essence', lvl: 1, xp: 5, time: 1.8, out: { rune_essence: 1 }, rareDrop: 'pet_rock_golem' },
+        { id: 'mine_clay', name: 'Clay Rocks', lvl: 1, xp: 5, time: 2.4, out: { clay: 1 } },
+        { id: 'mine_copper', name: 'Copper Ore', lvl: 1, xp: 17.5, time: 3.6, out: { copper_ore: 1 } },
+        { id: 'mine_tin', name: 'Tin Ore', lvl: 1, xp: 17.5, time: 3.6, out: { tin_ore: 1 } },
+        { id: 'mine_iron', name: 'Iron Ore (Powermine)', lvl: 15, xp: 35, time: 3.0, out: { iron_ore: 1 }, rareDrop: 'uncut_sapphire' },
+        { id: 'mine_silver', name: 'Silver Vein', lvl: 20, xp: 40, time: 4.8, out: { silver_ore: 1 }, rareDrop: 'uncut_emerald' },
+        { id: 'mine_coal', name: 'Coal Trucks', lvl: 30, xp: 50, time: 5.4, out: { coal: 1 }, rareDrop: 'uncut_ruby' },
+        { id: 'mine_pure_ess', name: 'Pure Essence', lvl: 30, xp: 5, time: 1.8, out: { pure_essence: 1 } },
+        { id: 'mine_gold', name: 'Gold Rocks', lvl: 40, xp: 65, time: 6.0, out: { gold_ore: 1 } },
+        { id: 'mine_gem_rocks', name: 'Shilo Gem Rocks', lvl: 40, xp: 65, time: 4.2, out: { uncut_sapphire: 1 }, rareDrop: 'uncut_diamond' },
+        { id: 'mine_mithril', name: 'Mithril Vein', lvl: 55, xp: 80, time: 6.6, out: { mithril_ore: 1 }, rareDrop: 'pet_rock_golem' },
+        { id: 'mine_adamant', name: 'Adamantite Vein', lvl: 70, xp: 95, time: 7.8, out: { adamantite_ore: 1 }, rareDrop: 'pet_rock_golem' },
+        { id: 'mine_volcanic', name: 'Volcanic Ash', lvl: 75, xp: 115, time: 5.4, out: { volcanic_ash: 2 } },
+        { id: 'mine_runite', name: 'Runite Vein', lvl: 85, xp: 125, time: 12.0, out: { runite_ore: 1 }, rareDrop: 'uncut_onyx' },
+        { id: 'mine_amethyst', name: 'Amethyst Crystals', lvl: 92, xp: 240, time: 13.8, out: { amethyst: 1 }, rareDrop: 'pet_rock_golem' }
+      ],
+      woodcutting: [
+        { id: 'wc_regular', name: 'Regular Trees', lvl: 1, xp: 25, time: 4.8, out: { logs: 1 }, rareDrop: 'pet_beaver' },
+        { id: 'wc_achey', name: 'Achey Tree Jungle', lvl: 1, xp: 25, time: 4.8, out: { logs: 1 } },
+        { id: 'wc_oak', name: 'Oak Trees', lvl: 15, xp: 37.5, time: 4.8, out: { oak_logs: 1 } },
+        { id: 'wc_willow', name: 'Willow Trees (Draynor)', lvl: 30, xp: 67.5, time: 5.4, out: { willow_logs: 1 }, rareDrop: 'pet_beaver' },
+        { id: 'wc_teak', name: 'Teak Trees (Ape Atoll)', lvl: 35, xp: 85, time: 4.2, out: { teak_logs: 1 } },
+        { id: 'wc_maple', name: 'Maple Trees (Seers)', lvl: 45, xp: 100, time: 6.6, out: { maple_logs: 1 } },
+        { id: 'wc_mahogany', name: 'Mahogany Trees', lvl: 50, xp: 125, time: 6.6, out: { mahogany_logs: 1 } },
+        { id: 'wc_yew', name: 'Yew Trees (WC Guild)', lvl: 60, xp: 175, time: 10.8, out: { yew_logs: 1 }, rareDrop: 'pet_beaver' },
+        { id: 'wc_blisterwood', name: 'Blisterwood Tree', lvl: 62, xp: 76, time: 4.2, out: { logs: 1 } },
+        { id: 'wc_magic', name: 'Magic Trees', lvl: 75, xp: 250, time: 18.0, out: { magic_logs: 1 }, rareDrop: 'pet_beaver' },
+        { id: 'wc_redwood', name: 'Redwood Canopy', lvl: 90, xp: 380, time: 14.4, out: { redwood_logs: 1 }, rareDrop: 'pet_beaver' }
+      ],
+      fishing: [
+        { id: 'fish_shrimp', name: 'Small Net: Shrimps', lvl: 1, xp: 10, time: 3.6, out: { raw_shrimps: 1 }, rareDrop: 'pet_heron' },
+        { id: 'fish_sardine', name: 'Sea Bait: Sardines', lvl: 5, xp: 20, time: 4.2, out: { raw_sardine: 1 } },
+        { id: 'fish_trout', name: 'Fly Fishing: Trout', lvl: 20, xp: 50, time: 4.8, out: { raw_trout: 1 } },
+        { id: 'fish_salmon', name: 'Fly Fishing: Salmon', lvl: 30, xp: 70, time: 5.4, out: { raw_salmon: 1 } },
+        { id: 'fish_tuna', name: 'Harpoon: Tuna', lvl: 35, xp: 80, time: 7.2, out: { raw_tuna: 1 } },
+        { id: 'fish_lobster', name: 'Cage: Lobsters (Catherby)', lvl: 40, xp: 90, time: 8.4, out: { raw_lobster: 1 }, rareDrop: 'pet_heron' },
+        { id: 'fish_swordfish', name: 'Harpoon: Swordfish', lvl: 50, xp: 100, time: 7.8, out: { raw_swordfish: 1 } },
+        { id: 'fish_monkfish', name: 'Piscatoris Monkfish', lvl: 62, xp: 120, time: 8.4, out: { raw_monkfish: 1 } },
+        { id: 'fish_karambwan', name: 'Vessel: Karambwan', lvl: 65, xp: 50, time: 3.0, out: { raw_karambwan: 1 }, rareDrop: 'pet_heron' },
+        { id: 'fish_shark', name: 'Harpoon: Sharks', lvl: 76, xp: 110, time: 14.4, out: { raw_shark: 1 }, rareDrop: 'pet_heron' },
+        { id: 'fish_angler', name: 'Sandworms: Anglerfish', lvl: 82, xp: 120, time: 15.0, out: { raw_anglerfish: 1 } },
+        { id: 'fish_dark_crab', name: 'Wilderness Dark Crabs', lvl: 85, xp: 130, time: 10.2, out: { raw_dark_crab: 1 }, rareDrop: 'pet_heron' }
+      ],
+      smithing: [
+        { id: 'smelt_bronze', name: 'Smelt Bronze Bar', lvl: 1, xp: 6.2, time: 3.0, req: { copper_ore: 1, tin_ore: 1 }, out: { bronze_bar: 1 } },
+        { id: 'smith_bronze_scim', name: 'Forge Bronze Scimitar', lvl: 5, xp: 25, time: 3.0, req: { bronze_bar: 2 }, out: { bronze_scimitar: 1 } },
+        { id: 'smelt_iron', name: 'Smelt Iron Bar', lvl: 15, xp: 12.5, time: 3.0, req: { iron_ore: 1 }, out: { iron_bar: 1 } },
+        { id: 'smelt_steel', name: 'Smelt Steel Bar', lvl: 30, xp: 17.5, time: 3.0, req: { iron_ore: 1, coal: 2 }, out: { steel_bar: 1 } },
+        { id: 'smith_steel_scim', name: 'Forge Steel Scimitar', lvl: 35, xp: 75, time: 3.0, req: { steel_bar: 2 }, out: { steel_scimitar: 1 } },
+        { id: 'smelt_gold', name: 'Smelt Gold Bar (Gauntlets)', lvl: 40, xp: 56.2, time: 3.0, req: { gold_ore: 1 }, out: {} },
+        { id: 'smelt_mithril', name: 'Smelt Mithril Bar', lvl: 50, xp: 30, time: 3.0, req: { mithril_ore: 1, coal: 4 }, out: { mithril_bar: 1 } },
+        { id: 'smith_mith_scim', name: 'Forge Mithril Scimitar', lvl: 55, xp: 100, time: 3.0, req: { mithril_bar: 2 }, out: { mithril_scimitar: 1 } },
+        { id: 'smelt_adamant', name: 'Smelt Adamant Bar', lvl: 70, xp: 37.5, time: 3.0, req: { adamantite_ore: 1, coal: 6 }, out: { adamant_bar: 1 } },
+        { id: 'smith_addy_scim', name: 'Forge Adamant Scimitar', lvl: 75, xp: 125, time: 3.0, req: { adamant_bar: 2 }, out: { adamant_scimitar: 1 } },
+        { id: 'smelt_rune', name: 'Smelt Runite Bar', lvl: 85, xp: 50, time: 3.0, req: { runite_ore: 1, coal: 8 }, out: { rune_bar: 1 } },
+        { id: 'smith_rune_plate', name: 'Forge Rune Platebody', lvl: 99, xp: 375, time: 4.8, req: { rune_bar: 5 }, out: { rune_platebody: 1 } }
+      ],
+      cooking: [
+        { id: 'cook_shrimp', name: 'Cook Shrimps', lvl: 1, xp: 30, time: 2.4, req: { raw_shrimps: 1 }, out: { shrimps: 1 } },
+        { id: 'cook_sardine', name: 'Cook Sardine', lvl: 1, xp: 40, time: 2.4, req: { raw_sardine: 1 }, out: { shrimps: 1 } },
+        { id: 'cook_trout', name: 'Cook Trout', lvl: 15, xp: 70, time: 2.4, req: { raw_trout: 1 }, out: { trout: 1 } },
+        { id: 'cook_salmon', name: 'Cook Salmon', lvl: 25, xp: 90, time: 2.4, req: { raw_salmon: 1 }, out: { trout: 1 } },
+        { id: 'cook_tuna', name: 'Cook Tuna', lvl: 30, xp: 100, time: 2.4, req: { raw_tuna: 1 }, out: { lobster: 1 } },
+        { id: 'cook_lobster', name: 'Cook Lobster', lvl: 40, xp: 120, time: 2.4, req: { raw_lobster: 1 }, out: { lobster: 1 } },
+        { id: 'cook_swordfish', name: 'Cook Swordfish', lvl: 45, xp: 140, time: 2.4, req: { raw_swordfish: 1 }, out: { monkfish: 1 } },
+        { id: 'cook_monkfish', name: 'Cook Monkfish', lvl: 62, xp: 150, time: 2.4, req: { raw_monkfish: 1 }, out: { monkfish: 1 } },
+        { id: 'cook_karambwan', name: 'Cook Karambwan', lvl: 65, xp: 190, time: 2.4, req: { raw_karambwan: 1 }, out: { karambwan: 1 } },
+        { id: 'cook_shark', name: 'Cook Shark', lvl: 80, xp: 210, time: 2.4, req: { raw_shark: 1 }, out: { shark: 1 } },
+        { id: 'cook_angler', name: 'Cook Anglerfish', lvl: 84, xp: 230, time: 2.4, req: { raw_anglerfish: 1 }, out: { anglerfish: 1 } },
+        { id: 'cook_dark_crab', name: 'Cook Dark Crab', lvl: 90, xp: 215, time: 2.4, req: { raw_dark_crab: 1 }, out: { anglerfish: 1 } }
+      ],
+      firemaking: [
+        { id: 'fm_logs', name: 'Burn Regular Logs', lvl: 1, xp: 40, time: 2.4, req: { logs: 1 }, out: {} },
+        { id: 'fm_oak', name: 'Burn Oak Logs', lvl: 15, xp: 60, time: 2.4, req: { oak_logs: 1 }, out: {} },
+        { id: 'fm_willow', name: 'Burn Willow Logs', lvl: 30, xp: 90, time: 2.4, req: { willow_logs: 1 }, out: {} },
+        { id: 'fm_teak', name: 'Burn Teak Logs', lvl: 35, xp: 105, time: 2.4, req: { teak_logs: 1 }, out: {} },
+        { id: 'fm_maple', name: 'Burn Maple Logs', lvl: 45, xp: 135, time: 2.4, req: { maple_logs: 1 }, out: {} },
+        { id: 'fm_wintertodt_novice', name: 'Wintertodt Brazier (Oak)', lvl: 50, xp: 110, time: 3.0, req: { oak_logs: 1 }, out: { pure_essence: 1 } },
+        { id: 'fm_mahogany', name: 'Burn Mahogany Logs', lvl: 50, xp: 157.5, time: 2.4, req: { mahogany_logs: 1 }, out: {} },
+        { id: 'fm_yew', name: 'Burn Yew Logs', lvl: 60, xp: 202.5, time: 2.4, req: { yew_logs: 1 }, out: {} },
+        { id: 'fm_magic', name: 'Burn Magic Logs', lvl: 75, xp: 303.8, time: 2.4, req: { magic_logs: 1 }, out: {} },
+        { id: 'fm_wintertodt_master', name: 'Wintertodt Solo (Yew)', lvl: 80, xp: 240, time: 3.0, req: { yew_logs: 1 }, out: { snapdragon: 1 }, rareDrop: 'dragon_axe' },
+        { id: 'fm_redwood', name: 'Burn Redwood Logs', lvl: 90, xp: 350, time: 2.4, req: { redwood_logs: 1 }, out: {} }
+      ],
+      fletching: [
+        { id: 'fletch_shafts', name: 'Carve Arrow Shafts', lvl: 1, xp: 5, time: 1.8, req: { logs: 1 }, out: { arrow_shaft: 1 } },
+        { id: 'fletch_oak_bow', name: 'String Oak Longbow', lvl: 25, xp: 25, time: 1.8, req: { oak_logs: 1, bow_string: 1 }, out: {} },
+        { id: 'fletch_willow_bow', name: 'String Willow Longbow', lvl: 40, xp: 41.5, time: 1.8, req: { willow_logs: 1, bow_string: 1 }, out: {} },
+        { id: 'fletch_maple_bow', name: 'String Maple Longbow', lvl: 55, xp: 58.3, time: 1.8, req: { maple_logs: 1, bow_string: 1 }, out: {} },
+        { id: 'fletch_yew_bow', name: 'String Yew Longbow', lvl: 70, xp: 75, time: 1.8, req: { yew_logs: 1, bow_string: 1 }, out: {} },
+        { id: 'fletch_magic_short', name: 'Fletch Magic Shortbow', lvl: 80, xp: 83.3, time: 2.4, req: { magic_logs: 1, bow_string: 1 }, out: { magic_shortbow: 1 } },
+        { id: 'fletch_magic_long', name: 'String Magic Longbow', lvl: 85, xp: 91.5, time: 1.8, req: { magic_logs: 1, bow_string: 1 }, out: {} },
+        { id: 'fletch_amethyst_darts', name: 'Amethyst Dart Tips', lvl: 90, xp: 60, time: 1.8, req: { amethyst: 1 }, out: {} },
+        { id: 'fletch_redwood_shield', name: 'Redwood Shield', lvl: 92, xp: 216, time: 4.2, req: { redwood_logs: 2 }, out: {} }
+      ],
+      herblore: [
+        { id: 'herb_clean_guam', name: 'Clean Grimy Guam', lvl: 3, xp: 2.5, time: 1.2, req: { guam_leaf: 1 }, out: {} },
+        { id: 'herb_attack_pot', name: 'Brew Attack Potion', lvl: 3, xp: 25, time: 1.8, req: { guam_leaf: 1, vial_of_water: 1 }, out: {} },
+        { id: 'herb_prayer_pot', name: 'Brew Prayer Potion', lvl: 38, xp: 87.5, time: 1.8, req: { ranarr_weed: 1, vial_of_water: 1 }, out: { prayer_potion: 1 } },
+        { id: 'herb_super_restore', name: 'Brew Super Restore', lvl: 63, xp: 142.5, time: 1.8, req: { snapdragon: 1, vial_of_water: 1 }, out: { super_restore: 1 } },
+        { id: 'herb_super_combat', name: 'Brew Super Combat', lvl: 90, xp: 150, time: 1.8, req: { torstol: 1, vial_of_water: 1 }, out: { super_combat: 1 } },
+        { id: 'herb_anti_venom', name: 'Anti-Venom+ Mix', lvl: 94, xp: 125, time: 1.8, req: { torstol: 1, zulrah_scales: 1 }, out: { super_combat: 1 } },
+        { id: 'herb_divine_scb', name: 'Divine Super Combat', lvl: 97, xp: 152, time: 1.8, req: { torstol: 1, amethyst: 1 }, out: { super_combat: 1 } }
+      ],
+      crafting: [
+        { id: 'craft_leather', name: 'Stitch Leather Body', lvl: 1, xp: 25, time: 2.4, req: { cowhide: 1 }, out: {} },
+        { id: 'craft_bowstring', name: 'Spin Flax into Bow String', lvl: 10, xp: 15, time: 2.4, req: { logs: 1 }, out: { bow_string: 1 } },
+        { id: 'craft_sapphire', name: 'Cut Sapphire', lvl: 20, xp: 50, time: 1.8, req: { uncut_sapphire: 1 }, out: {} },
+        { id: 'craft_emerald', name: 'Cut Emerald', lvl: 27, xp: 67.5, time: 1.8, req: { uncut_emerald: 1 }, out: {} },
+        { id: 'craft_ruby', name: 'Cut Ruby', lvl: 34, xp: 85, time: 1.8, req: { uncut_ruby: 1 }, out: {} },
+        { id: 'craft_diamond', name: 'Cut Diamond', lvl: 43, xp: 107.5, time: 1.8, req: { uncut_diamond: 1 }, out: {} },
+        { id: 'craft_dragonstone', name: 'Cut Dragonstone', lvl: 55, xp: 137.5, time: 1.8, req: { uncut_dragonstone: 1 }, out: { amulet_of_glory: 1 } },
+        { id: 'craft_green_dhide', name: "Green D'hide Body", lvl: 63, xp: 186, time: 2.4, req: { green_dragonhide: 3 }, out: {} },
+        { id: 'craft_black_dhide', name: "Black D'hide Body", lvl: 84, xp: 258, time: 2.4, req: { black_dragonhide: 3 }, out: {} },
+        { id: 'craft_amethyst_jav', name: 'Amethyst Javelin Heads', lvl: 87, xp: 60, time: 1.8, req: { amethyst: 1 }, out: {} },
+        { id: 'craft_onyx_fury', name: 'Craft Amulet of Fury', lvl: 90, xp: 167.5, time: 2.4, req: { uncut_onyx: 1, gold_ore: 2 }, out: { amulet_of_fury: 1 } }
+      ],
+      runecraft: [
+        { id: 'rc_air', name: 'Air Altar', lvl: 1, xp: 5, time: 2.4, req: { rune_essence: 1 }, out: { air_rune: 2 } },
+        { id: 'rc_fire', name: 'Fire Altar (Ring of Dueling)', lvl: 14, xp: 7, time: 1.8, req: { rune_essence: 1 }, out: { fire_rune: 2 } },
+        { id: 'rc_chaos', name: 'Chaos Altar (Abyss)', lvl: 35, xp: 8.5, time: 2.4, req: { pure_essence: 1 }, out: { chaos_rune: 1 } },
+        { id: 'rc_nature', name: 'Nature Altar', lvl: 44, xp: 9, time: 2.4, req: { pure_essence: 1 }, out: { nature_rune: 1 } },
+        { id: 'rc_death', name: 'Death Altar', lvl: 65, xp: 10, time: 2.4, req: { pure_essence: 1 }, out: { death_rune: 1 } },
+        { id: 'rc_blood', name: 'True Blood Altar', lvl: 77, xp: 23.8, time: 2.4, req: { pure_essence: 1 }, out: { blood_rune: 1 } },
+        { id: 'rc_wrath', name: 'Wrath Altar (Myths Guild)', lvl: 95, xp: 32, time: 2.4, req: { pure_essence: 1 }, out: { wrath_rune: 1 } }
+      ],
+      construction: [
+        { id: 'con_chair', name: 'Crude Wooden Chair', lvl: 1, xp: 58, time: 4.8, req: { plank: 2 }, out: {} },
+        { id: 'con_oak_larder', name: 'Oak Larder', lvl: 33, xp: 480, time: 6.0, req: { oak_plank: 8 }, out: {} },
+        { id: 'con_myth_cape', name: 'Mythical Cape Mount', lvl: 47, xp: 370, time: 4.2, req: { teak_plank: 3 }, out: {} },
+        { id: 'con_mahog_table', name: 'Mahogany Dining Table', lvl: 52, xp: 840, time: 6.0, req: { mahogany_plank: 6 }, out: {} },
+        { id: 'con_teak_bench', name: 'Teak Garden Bench', lvl: 66, xp: 540, time: 4.8, req: { teak_plank: 6 }, out: {} },
+        { id: 'con_gnome_bench', name: 'Gnome Benches (Butler)', lvl: 77, xp: 840, time: 5.4, req: { mahogany_plank: 6 }, out: {} },
+        { id: 'con_ornate_pool', name: 'Ornate Rejuvenation Pool', lvl: 90, xp: 1350, time: 9.0, req: { mahogany_plank: 8, gold_ore: 2 }, out: {} }
+      ],
+      prayer: [
+        { id: 'pray_bones', name: 'Bury Regular Bones', lvl: 1, xp: 4.5, time: 1.8, req: { bones: 1 }, out: {} },
+        { id: 'pray_big_bones', name: 'Gilded Altar: Big Bones', lvl: 15, xp: 52.5, time: 3.0, req: { big_bones: 1 }, out: {} },
+        { id: 'pray_dragon_bones', name: 'Chaos Altar: Dragon Bones', lvl: 43, xp: 252, time: 3.0, req: { dragon_bones: 1 }, out: {} },
+        { id: 'pray_superior', name: 'Gilded Altar: Superior Bones', lvl: 70, xp: 525, time: 4.2, req: { superior_dragon_bones: 1 }, out: {} },
+        { id: 'pray_sinister', name: 'Demonic Offering (Wrath)', lvl: 84, xp: 525, time: 3.6, req: { superior_dragon_bones: 1, wrath_rune: 1 }, out: {} }
+      ],
+      agility: [
+        { id: 'agil_gnome', name: 'Gnome Stronghold Course', lvl: 1, xp: 86.5, time: 36.0, out: {} },
+        { id: 'agil_draynor', name: 'Draynor Rooftop Course', lvl: 10, xp: 120, time: 43.2, out: {} },
+        { id: 'agil_varrock', name: 'Varrock Rooftop Course', lvl: 30, xp: 238, time: 60.0, out: {} },
+        { id: 'agil_canifis', name: 'Canifis Rooftop (Graceful)', lvl: 40, xp: 240, time: 45.0, out: {}, rareDrop: 'graceful_hood' },
+        { id: 'agil_seers', name: 'Seers Village Rooftop', lvl: 60, xp: 570, time: 42.0, out: {}, rareDrop: 'graceful_top' },
+        { id: 'agil_rellekka', name: 'Rellekka Rooftop Course', lvl: 80, xp: 780, time: 51.0, out: {}, rareDrop: 'graceful_legs' },
+        { id: 'agil_ardougne', name: 'Ardougne Rooftop Course', lvl: 90, xp: 889, time: 46.2, out: {} },
+        { id: 'agil_sepulchre', name: 'Hallowed Sepulchre Floor 5', lvl: 92, xp: 1450, time: 60.0, out: { blood_rune: 2, death_rune: 2 }, rareDrop: 'ring_of_wealth' }
+      ],
+      thieving: [
+        { id: 'thief_man', name: 'Pickpocket Men & Women', lvl: 1, xp: 8, time: 2.4, gp: 3, out: {} },
+        { id: 'thief_bakery', name: 'Steal from Bakery Stall', lvl: 5, xp: 16, time: 3.0, out: { shrimps: 1 } },
+        { id: 'thief_master_farmer', name: 'Pickpocket Master Farmer', lvl: 38, xp: 43, time: 2.4, gp: 5, out: { guam_leaf: 1 }, rareDrop: 'ranarr_weed' },
+        { id: 'thief_ardy_knight', name: 'Ardougne Knight (Coin Pouch)', lvl: 55, xp: 84.3, time: 2.4, gp: 25, out: {} },
+        { id: 'thief_pyramid', name: 'Pyramid Plunder (Floor 7)', lvl: 71, xp: 240, time: 7.2, gp: 40, out: { gold_ore: 1 } },
+        { id: 'thief_vyre', name: 'Pickpocket Vyres', lvl: 82, xp: 306.9, time: 4.8, gp: 60, out: { blood_rune: 1 } },
+        { id: 'thief_elf', name: 'Pickpocket Prifddinas Elves', lvl: 85, xp: 353.3, time: 5.4, gp: 80, out: { death_rune: 1 }, rareDrop: 'crystal_pickaxe' }
+      ],
+      hunter: [
+        { id: 'hunt_copper_longtail', name: 'Copper Longtail Birds', lvl: 9, xp: 61, time: 9.0, out: { feather: 4 } },
+        { id: 'hunt_swamp_lizard', name: 'Swamp Lizards', lvl: 29, xp: 152, time: 9.6, out: {} },
+        { id: 'hunt_red_salamander', name: 'Red Salamanders', lvl: 59, xp: 272, time: 9.6, out: {} },
+        { id: 'hunt_red_chins', name: 'Box Trap: Red Chinchompas', lvl: 63, xp: 265, time: 8.4, out: { chinchompa: 1 } },
+        { id: 'hunt_black_chins', name: 'Wildy Black Chinchompas', lvl: 73, xp: 315, time: 7.8, out: { black_chinchompa: 1 } },
+        { id: 'hunt_herbiboar', name: 'Track Herbiboar (Fossil Island)', lvl: 80, xp: 420, time: 11.4, out: { ranarr_weed: 1 } },
+        { id: 'hunt_lucky_imp', name: 'Puro-Puro Dragon & Lucky Implings', lvl: 89, xp: 300, time: 12.0, out: { dragon_bones: 1 }, rareDrop: 'amulet_of_glory' }
+      ],
+      farming: [
+        { id: 'farm_potato', name: 'Allotment: Potatoes', lvl: 1, xp: 24, time: 7.2, out: {} },
+        { id: 'farm_oak_tree', name: 'Oak Tree Patch', lvl: 15, xp: 140, time: 14.4, out: { oak_logs: 1 } },
+        { id: 'farm_ranarr', name: 'Herb Patch: Ranarr Weed', lvl: 32, xp: 185, time: 15.0, out: { ranarr_weed: 1 } },
+        { id: 'farm_maple_tree', name: 'Maple Tree Patch', lvl: 45, xp: 340, time: 21.0, out: { maple_logs: 1 } },
+        { id: 'farm_yew_tree', name: 'Yew Tree Patch', lvl: 60, xp: 715, time: 30.0, out: { yew_logs: 1 } },
+        { id: 'farm_snapdragon', name: 'Herb Patch: Snapdragon', lvl: 62, xp: 310, time: 18.0, out: { snapdragon: 1 } },
+        { id: 'farm_magic_tree', name: 'Magic Tree Patch', lvl: 75, xp: 1380, time: 45.0, out: { magic_logs: 1 } },
+        { id: 'farm_torstol', name: 'Herb Patch: Torstol', lvl: 85, xp: 495, time: 22.2, out: { torstol: 1 } },
+        { id: 'farm_redwood', name: 'Farming Guild Redwood', lvl: 90, xp: 2245, time: 60.0, out: { redwood_logs: 2 } }
+      ],
+      // COMBAT & SLAYER SKILLS (Authentic 4 XP per damage dealt pacing)
+      attack: [
+        { id: 'atk_chicken', name: 'Lumbridge Chickens', lvl: 1, xp: 12, time: 4.8, out: { feather: 4, bones: 1 } },
+        { id: 'atk_cow', name: 'Lumbridge Cows', lvl: 5, xp: 32, time: 7.2, out: { cowhide: 1, bones: 1 } },
+        { id: 'atk_sand_crab', name: 'Ammonite Crabs (AFK)', lvl: 25, xp: 120, time: 8.4, out: {} },
+        { id: 'atk_hill_giant', name: 'Edgeville Hill Giants', lvl: 30, xp: 140, time: 12.0, gp: 8, out: { big_bones: 1 } },
+        { id: 'atk_nmz', name: 'Nightmare Zone (Absorptions)', lvl: 60, xp: 240, time: 9.0, out: {} },
+        { id: 'atk_vyrewatch', name: 'Vyrewatch Sentinels', lvl: 75, xp: 320, time: 14.4, gp: 45, out: { blood_rune: 1 } },
+        { id: 'atk_tob', name: 'Theatre of Blood (Verzik)', lvl: 90, xp: 520, time: 16.8, gp: 220, out: { blood_rune: 3 }, rareDrop: 'scythe_of_vitur' }
+      ],
+      strength: [
+        { id: 'str_goblin', name: 'Lumbridge Goblins', lvl: 1, xp: 20, time: 6.0, gp: 2, out: { bones: 1 } },
+        { id: 'str_minotaur', name: 'Stronghold Minotaurs', lvl: 15, xp: 40, time: 7.2, gp: 5, out: { iron_ore: 1 } },
+        { id: 'str_sand_crab', name: 'Sand Crabs (Hosidius)', lvl: 30, xp: 125, time: 8.4, out: {} },
+        { id: 'str_moss_giant', name: 'Varrock Moss Giants', lvl: 40, xp: 240, time: 16.8, gp: 15, out: { big_bones: 1 } },
+        { id: 'str_nmz_dharok', name: 'NMZ Dharok 1HP Method', lvl: 70, xp: 330, time: 9.6, out: {} },
+        { id: 'str_rune_dragon', name: 'Lithkren Rune Dragons', lvl: 85, xp: 480, time: 18.0, gp: 140, out: { superior_dragon_bones: 1, rune_bar: 1 }, rareDrop: 'draconic_visage' }
+      ],
+      defence: [
+        { id: 'def_rat', name: 'Giant Rats', lvl: 1, xp: 16, time: 5.4, out: { bones: 1 } },
+        { id: 'def_guard', name: 'Varrock Palace Guards', lvl: 20, xp: 88, time: 10.8, gp: 6, out: { bones: 1 } },
+        { id: 'def_ankou', name: 'Stronghold Ankou', lvl: 45, xp: 240, time: 16.2, gp: 20, out: { death_rune: 1 } },
+        { id: 'def_gargoyle', name: 'Slayer Tower Gargoyles', lvl: 70, xp: 420, time: 20.4, gp: 85, out: { gold_ore: 1, mithril_bar: 1 } },
+        { id: 'def_bandos', name: 'General Graardor (Bandos)', lvl: 85, xp: 640, time: 24.0, gp: 210, out: { dragon_bones: 1 }, rareDrop: 'bandos_chestplate' }
+      ],
+      hitpoints: [
+        { id: 'hp_monk', name: 'Edgeville Monastery Monks', lvl: 10, xp: 20, time: 6.0, out: { bones: 1 } },
+        { id: 'hp_chaos_druid', name: 'Edgeville Chaos Druids', lvl: 25, xp: 45, time: 7.8, out: { guam_leaf: 1 } },
+        { id: 'hp_ogre', name: 'King Lathas Training Ogres', lvl: 45, xp: 110, time: 10.2, out: { big_bones: 1 } },
+        { id: 'hp_brutal_black', name: 'Brutal Black Dragons', lvl: 77, xp: 360, time: 19.8, gp: 150, out: { dragon_bones: 1, black_dragonhide: 1 }, rareDrop: 'draconic_visage' },
+        { id: 'hp_cox', name: 'Chambers of Xeric (Great Olm)', lvl: 90, xp: 580, time: 21.0, gp: 260, out: { dragon_bones: 1 }, rareDrop: 'twisted_bow' }
+      ],
+      ranged: [
+        { id: 'rng_chicken', name: 'Shortbow: Chickens', lvl: 1, xp: 12, time: 4.8, out: { feather: 4 } },
+        { id: 'rng_ogre', name: 'Caged Ogres (King Lathas)', lvl: 30, xp: 110, time: 9.6, out: {} },
+        { id: 'rng_cannon_dag', name: 'Dwarf Cannon: Dagannoths', lvl: 50, xp: 240, time: 9.6, out: { snapdragon: 1 }, rareDrop: 'berserker_ring' },
+        { id: 'rng_mm2_chins', name: 'MM2 Tunnels (Red Chinchompas)', lvl: 65, xp: 450, time: 6.0, req: { chinchompa: 1 }, out: {} },
+        { id: 'rng_vorkath', name: 'Slay Vorkath (Dragon Hunter)', lvl: 80, xp: 520, time: 18.0, gp: 200, out: { superior_dragon_bones: 1, black_dragonhide: 1 }, rareDrop: 'pet_vorki' },
+        { id: 'rng_kree', name: "Kree'arra (Armadyl GWD)", lvl: 88, xp: 620, time: 22.8, gp: 240, out: { feather: 15 }, rareDrop: 'armadyl_chestplate' }
+      ],
+      magic: [
+        { id: 'mag_splash', name: 'Splash Wind Strike on Seagulls', lvl: 1, xp: 11.5, time: 3.0, req: { air_rune: 1 }, out: {} },
+        { id: 'mag_high_alch', name: 'High Level Alchemy (Yew Longs)', lvl: 55, xp: 65, time: 3.0, req: { nature_rune: 1, fire_rune: 3 }, gp: 45, out: {} },
+        { id: 'mag_mm2_burst', name: 'MM2 Ice Barrage (Maniacals)', lvl: 70, xp: 360, time: 6.0, req: { death_rune: 2, blood_rune: 1 }, out: {} },
+        { id: 'mag_zulrah', name: 'Zulrah (Profit Snek)', lvl: 80, xp: 460, time: 18.0, gp: 160, out: { zulrah_scales: 1 }, rareDrop: 'toxic_blowpipe' },
+        { id: 'mag_plank_make', name: 'Lunar Plank Make (Mahogany)', lvl: 86, xp: 90, time: 2.4, req: { mahogany_logs: 1, nature_rune: 1 }, out: { mahogany_plank: 1 } },
+        { id: 'mag_toa', name: 'Tombs of Amascut (300 Raid)', lvl: 90, xp: 640, time: 20.4, gp: 290, out: { dragon_bones: 1 }, rareDrop: 'tumekens_shadow' }
+      ],
+      slayer: [
+        { id: 'slay_crawling_hand', name: 'Turael: Crawling Hands', lvl: 1, xp: 16, time: 6.0, gp: 4, out: { bones: 1 } },
+        { id: 'slay_cockatrice', name: 'Vannaka: Cockatrices', lvl: 25, xp: 37, time: 7.8, gp: 10, out: { nature_rune: 1 } },
+        { id: 'slay_bloodveld', name: 'Nieve: Mutated Bloodvelds', lvl: 50, xp: 120, time: 15.0, gp: 35, out: { blood_rune: 1 } },
+        { id: 'slay_dust_devil', name: 'Catacombs Dust Devils', lvl: 65, xp: 105, time: 9.6, gp: 65, out: { chaos_rune: 2, fire_rune: 6 } },
+        { id: 'slay_skeletal_wyvern', name: 'Skeletal Wyverns', lvl: 72, xp: 210, time: 21.0, gp: 95, out: { dragon_bones: 1, magic_logs: 1 }, rareDrop: 'draconic_visage' },
+        { id: 'slay_abyssal_demon', name: 'Duradel: Abyssal Demons', lvl: 85, xp: 150, time: 12.0, gp: 95, out: { pure_essence: 5, blood_rune: 1 }, rareDrop: 'abyssal_whip' },
+        { id: 'slay_cerberus', name: 'Cerberus (Hellhound Boss)', lvl: 91, xp: 690, time: 36.0, gp: 180, out: { super_restore: 1 }, rareDrop: 'primordial_boots' },
+        { id: 'slay_alchemical_hydra', name: 'Alchemical Hydra', lvl: 95, xp: 1320, time: 54.0, gp: 260, out: { dragon_bones: 1 }, rareDrop: 'ferocious_gloves' }
+      ]
+    };
+
+    // =========================================================================
+    // 4. GAME STATE, PERSISTENCE & TRUE OFFLINE AFK ENGINE
+    // =========================================================================
+    const SAVE_KEY = 'osrs_idle_mega_v3';
+    const GE_TICK_DURATION_SEC = 120; // Strict 2-minute (120s) market tick interval
+
+    function createDefaultState() {
+      const skills = {};
+      SKILLS_LIST.forEach(s => {
+        skills[s.id] = s.id === 'hitpoints' ? 1154 : 0;
+      });
+
+      const market = {};
+      Object.values(ITEMS).forEach(item => {
+        if (!item.tradeable) return;
+        const hist = [];
+        let p = item.price;
+        const now = Date.now();
+        // Seed 36 historical 2-minute ticks (72 mins of initial realistic chart history)
+        for (let i = 36; i >= 0; i--) {
+          const wave = Math.sin(i * 0.35) * 0.04 + (Math.random() - 0.5) * 0.03;
+          const ptPrice = Math.max(1, Math.round(item.price * (1 + wave)));
+          hist.push({
+            t: now - i * GE_TICK_DURATION_SEC * 1000,
+            price: ptPrice
+          });
+          p = ptPrice;
+        }
+        market[item.id] = {
+          price: hist[hist.length - 1].price,
+          guidePrice: item.price,
+          prevPrice: hist[hist.length - 2].price,
+          momentum: 0, // Historical lagging momentum (-1 to +1)
+          history: hist
+        };
+      });
+
+      return {
+        coins: 500,
+        skills,
+        bank: {
+          bronze_scimitar: 1,
+          shrimps: 5,
+          logs: 10
+        },
+        equipped: {
+          head: null,
+          cape: null,
+          neck: null,
+          ammo: null,
+          weapon: 'bronze_scimitar',
+          body: null,
+          shield: null,
+          legs: null,
+          hands: null,
+          feet: null,
+          ring: null,
+          pet: null
+        },
+        activeAction: null, // { skillId, methodId, progressMs }
+        geSlots: [null, null, null, null, null, null], // 6 slots (3x2)
+        market,
+        geTickRemainingSec: GE_TICK_DURATION_SEC,
+        lastSavedAt: Date.now(),
+        charAngle: 0 // 0: Front, 1: Right, 2: Back, 3: Left
+      };
+    }
+
+    let state = createDefaultState();
+    let selectedSkillId = 'mining';
+    let selectedGEItemId = 'coal';
+    let geChartRange = '1H';
+    let selectedShopCat = 'all';
+    let currentTab = 'skills';
+
+    function saveGame() {
+      try {
+        state.lastSavedAt = Date.now();
+        const serialized = JSON.stringify(state);
+        localStorage.setItem(SAVE_KEY, serialized);
+        try {
+          window.name = 'OSRS_IDLE_BACKUP:' + serialized;
+        } catch (e) {}
+      } catch (err) {
+        console.warn('Auto-save storage warning:', err);
+      }
+    }
+
+    function loadGame() {
+      try {
+        let raw = localStorage.getItem(SAVE_KEY);
+        if (!raw && window.name && window.name.startsWith('OSRS_IDLE_BACKUP:')) {
+          raw = window.name.slice('OSRS_IDLE_BACKUP:'.length);
+        }
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const fresh = createDefaultState();
+          state = {
+            ...fresh,
+            ...parsed,
+            skills: { ...fresh.skills, ...(parsed.skills || {}) },
+            equipped: { ...fresh.equipped, ...(parsed.equipped || {}) },
+            bank: parsed.bank || fresh.bank,
+            geSlots: Array.isArray(parsed.geSlots) && parsed.geSlots.length === 6 ? parsed.geSlots : fresh.geSlots,
+            market: { ...fresh.market, ...(parsed.market || {}) }
+          };
+
+          // Ensure any newly added items exist in market
+          Object.keys(fresh.market).forEach(itemId => {
+            if (!state.market[itemId]) {
+              state.market[itemId] = fresh.market[itemId];
+            }
+          });
+
+          // Calculate true offline AFK progress!
+          if (parsed.lastSavedAt) {
+            const elapsedSec = Math.min(86400 * 3, Math.max(0, (Date.now() - parsed.lastSavedAt) / 1000));
+            if (elapsedSec > 5) {
+              processOfflineProgress(elapsedSec);
+            }
+          }
+        }
+      } catch (err) {
+        console.error('Load game fallback:', err);
+      }
+    }
+
+    // =========================================================================
+    // 5. EQUIPMENT BONUSES & CHARACTER ROTATION PAPER-DOLL
+    // =========================================================================
+    function getEquippedBonuses() {
+      let speedBonus = 0;
+      let xpBonus = 0;
+      let luckBonus = 0;
+      let melee = 0, ranged = 0, magic = 0, defence = 0;
+
+      Object.values(state.equipped).forEach(itemId => {
+        if (!itemId || !ITEMS[itemId]) return;
+        const it = ITEMS[itemId];
+        speedBonus += it.speedBonus || 0;
+        xpBonus += it.xpBonus || 0;
+        luckBonus += it.luckBonus || 0;
+        if (it.power) {
+          melee += it.power.melee || 0;
+          ranged += it.power.ranged || 0;
+          magic += it.power.magic || 0;
+          defence += it.power.defence || 0;
+        }
+      });
+
+      // Combat level lightly boosts combat skill speed (realistic OSRS DPS curve)
+      const cmb = getCombatLevel();
+      const cmbSpeedBonus = Math.min(0.12, (cmb - 3) * 0.001);
+
+      return {
+        speedBonus: Math.min(0.35, speedBonus),
+        cmbSpeedBonus,
+        xpBonus,
+        luckBonus,
+        melee,
+        ranged,
+        magic,
+        defence
+      };
+    }
+
+    function getCombatLevel() {
+      const att = getDisplayLevel(state.skills.attack);
+      const str = getDisplayLevel(state.skills.strength);
+      const def = getDisplayLevel(state.skills.defence);
+      const hp = getDisplayLevel(state.skills.hitpoints);
+      const pray = getDisplayLevel(state.skills.prayer);
+      const rng = getDisplayLevel(state.skills.ranged);
+      const mag = getDisplayLevel(state.skills.magic);
+
+      const base = 0.25 * (def + hp + Math.floor(pray / 2));
+      const melee = 0.325 * (att + str);
+      const range = 0.325 * (Math.floor(rng / 2) + rng);
+      const mage = 0.325 * (Math.floor(mag / 2) + mag);
+      return Math.floor(base + Math.max(melee, range, mage));
+    }
+
+    function canEquipItem(item) {
+      if (!item || !item.slot) return { ok: false, reason: 'Not equippable' };
+      if (item.skillReq) {
+        for (const [sk, reqLvl] of Object.entries(item.skillReq)) {
+          const cur = getDisplayLevel(state.skills[sk] || 0);
+          if (cur < reqLvl) {
+            return { ok: false, reason: `Requires ${reqLvl} ${sk.charAt(0).toUpperCase() + sk.slice(1)}` };
+          }
+        }
+      }
+      return { ok: true };
+    }
+
+    function equipItem(itemId) {
+      const item = ITEMS[itemId];
+      if (!item || !item.slot) return;
+      if ((state.bank[itemId] || 0) < 1) {
+        showToast('You do not own this item in your bank.', 'red');
+        return;
+      }
+      const check = canEquipItem(item);
+      if (!check.ok) {
+        showToast(check.reason, 'red');
+        return;
+      }
+
+      // Unequip existing in that slot back to bank
+      const prevId = state.equipped[item.slot];
+      if (prevId) {
+        state.bank[prevId] = (state.bank[prevId] || 0) + 1;
+      }
+
+      // Move 1 from bank to equipped
+      state.bank[itemId] -= 1;
+      if (state.bank[itemId] <= 0) delete state.bank[itemId];
+      state.equipped[item.slot] = itemId;
+
+      saveGame();
+      renderEquipmentTab();
+      renderBank();
+      updateHeaderStats();
+      showToast(`Equipped ${item.name}!`, 'gold');
+    }
+
+    function unequipSlot(slot) {
+      const prevId = state.equipped[slot];
+      if (!prevId) return;
+      state.bank[prevId] = (state.bank[prevId] || 0) + 1;
+      state.equipped[slot] = null;
+      saveGame();
+      renderEquipmentTab();
+      renderBank();
+      updateHeaderStats();
+      showToast(`Unequipped ${ITEMS[prevId]?.name || slot}`, 'stone');
+    }
+
+    // Character Rotation Logic (0 = Front, 1 = Right, 2 = Back, 3 = Left)
+    const ANGLE_NAMES = ['Front', 'Right Side', 'Back', 'Left Side'];
+
+    function rotateCharacter(dir) {
+      state.charAngle = (state.charAngle + dir + 4) % 4;
+      renderCharacterPaperDoll();
+      saveGame();
+    }
+
+    function setCharacterAngle(angle) {
+      state.charAngle = angle % 4;
+      renderCharacterPaperDoll();
+      saveGame();
+    }
+
+    function renderCharacterPaperDoll() {
+      const svg = document.getElementById('character-svg');
+      const label = document.getElementById('char-facing-label');
+      if (!svg) return;
+
+      const angle = state.charAngle || 0;
+      if (label) label.textContent = ANGLE_NAMES[angle];
+
+      const head = state.equipped.head ? ITEMS[state.equipped.head] : null;
+      const cape = state.equipped.cape ? ITEMS[state.equipped.cape] : null;
+      const neck = state.equipped.neck ? ITEMS[state.equipped.neck] : null;
+      const weapon = state.equipped.weapon ? ITEMS[state.equipped.weapon] : null;
+      const body = state.equipped.body ? ITEMS[state.equipped.body] : null;
+      const shield = state.equipped.shield ? ITEMS[state.equipped.shield] : null;
+      const legs = state.equipped.legs ? ITEMS[state.equipped.legs] : null;
+      const hands = state.equipped.hands ? ITEMS[state.equipped.hands] : null;
+      const feet = state.equipped.feet ? ITEMS[state.equipped.feet] : null;
+      const pet = state.equipped.pet ? ITEMS[state.equipped.pet] : null;
+
+      const skin = '#e0ac69';
+      const skinShade = '#c68642';
+      const defaultShirt = '#57534e';
+      const defaultPants = '#3f3f46';
+
+      const bodyColor = body ? body.color : defaultShirt;
+      const bodyAccent = body ? body.accent : '#78716c';
+      const legsColor = legs ? legs.color : defaultPants;
+      const legsAccent = legs ? legs.accent : '#52525b';
+      const bootColor = feet ? feet.color : '#451a03';
+      const gloveColor = hands ? hands.color : skinShade;
+
+      let html = `
+        <!-- Ground Shadow -->
+        <ellipse cx="110" cy="238" rx="46" ry="11" fill="rgba(0,0,0,0.55)" />
+      `;
+
+      // Follower Pet next to adventurer
+      if (pet) {
+        const petX = angle === 1 ? 42 : 172;
+        html += `
+          <g transform="translate(${petX}, 205)">
+            <ellipse cx="0" cy="24" rx="16" ry="5" fill="rgba(0,0,0,0.45)" />
+            <circle cx="0" cy="8" r="14" fill="${pet.color}" stroke="${pet.accent}" stroke-width="2" />
+            <text x="0" y="14" text-anchor="middle" font-size="16">${pet.icon}</text>
+          </g>
+        `;
+      }
+
+      // Render Cape Behind Character (Front/Sides) or Covering Back (Angle 2)
+      if (cape && angle !== 2) {
+        const capeX = angle === 0 ? 74 : (angle === 1 ? 68 : 88);
+        const capeW = angle === 0 ? 72 : 54;
+        html += `
+          <path d="M ${capeX} 86 L ${capeX + capeW} 86 L ${capeX + capeW + 8} 198 L ${capeX - 8} 198 Z"
+                fill="${cape.color}" stroke="${cape.accent}" stroke-width="2" />
+        `;
+      }
+
+      // FRONT VIEW (0) & BACK VIEW (2)
+      if (angle === 0 || angle === 2) {
+        const isBack = angle === 2;
+
+        // Boots & Legs
+        html += `
+          <!-- Left & Right Legs -->
+          <rect x="86" y="148" width="20" height="68" rx="5" fill="${legsColor}" stroke="${legsAccent}" stroke-width="1.5" />
+          <rect x="114" y="148" width="20" height="68" rx="5" fill="${legsColor}" stroke="${legsAccent}" stroke-width="1.5" />
+          <!-- Boots -->
+          <rect x="83" y="210" width="24" height="22" rx="6" fill="${bootColor}" stroke="#1c1917" stroke-width="1.5" />
+          <rect x="113" y="210" width="24" height="22" rx="6" fill="${bootColor}" stroke="#1c1917" stroke-width="1.5" />
+
+          <!-- Torso / Platebody -->
+          <rect x="78" y="84" width="64" height="68" rx="10" fill="${bodyColor}" stroke="${bodyAccent}" stroke-width="2" />
+          ${body ? `<path d="M 92 94 L 110 112 L 128 94" fill="none" stroke="${bodyAccent}" stroke-width="2.5" />` : ''}
+
+          <!-- Arms & Gloves -->
+          <rect x="58" y="88" width="18" height="54" rx="8" fill="${body ? bodyColor : skin}" stroke="${bodyAccent}" stroke-width="1.5" />
+          <rect x="144" y="88" width="18" height="54" rx="8" fill="${body ? bodyColor : skin}" stroke="${bodyAccent}" stroke-width="1.5" />
+          <circle cx="67" cy="144" r="9" fill="${gloveColor}" stroke="#1c1917" stroke-width="1.5" />
+          <circle cx="153" cy="144" r="9" fill="${gloveColor}" stroke="#1c1917" stroke-width="1.5" />
+        `;
+
+        // Amulet on Front
+        if (neck && !isBack) {
+          html += `
+            <path d="M 96 84 Q 110 106 124 84" fill="none" stroke="#facc15" stroke-width="2.5" />
+            <circle cx="110" cy="100" r="5" fill="${neck.color}" stroke="${neck.accent}" stroke-width="1.5" />
+          `;
+        }
+
+        // Head & Helm
+        html += `
+          <rect x="92" y="42" width="36" height="40" rx="14" fill="${skin}" stroke="${skinShade}" stroke-width="1.5" />
+        `;
+        if (!isBack) {
+          html += `
+            <!-- Eyes & Mouth -->
+            <circle cx="103" cy="60" r="2.5" fill="#1c1917" />
+            <circle cx="117" cy="60" r="2.5" fill="#1c1917" />
+            <path d="M 105 71 Q 110 74 115 71" fill="none" stroke="#7c2d12" stroke-width="1.8" stroke-linecap="round" />
+          `;
+        } else {
+          // Hair on back of head
+          html += `<path d="M 92 56 Q 110 38 128 56 L 128 74 L 92 74 Z" fill="#451a03" />`;
+        }
+
+        if (head) {
+          if (head.id.includes('partyhat')) {
+            html += `
+              <polygon points="88,46 96,24 103,38 110,20 117,38 124,24 132,46"
+                       fill="${head.color}" stroke="${head.accent}" stroke-width="2" />
+            `;
+          } else {
+            html += `
+              <path d="M 88 54 Q 110 24 132 54 L 132 76 L 118 76 L 118 64 L 102 64 L 102 76 L 88 76 Z"
+                    fill="${head.color}" stroke="${head.accent}" stroke-width="2" />
+            `;
+          }
+        }
+
+        // Full Back Cape Overlay when rotated to Back (angle === 2)
+        if (cape && isBack) {
+          html += `
+            <path d="M 74 84 L 146 84 L 156 206 L 64 206 Z"
+                  fill="${cape.color}" stroke="${cape.accent}" stroke-width="2.5" />
+            <text x="110" y="146" text-anchor="middle" font-size="24">${cape.icon}</text>
+          `;
+        }
+
+        // Weapon & Shield
+        if (weapon) {
+          const wx = isBack ? 153 : 62;
+          html += `
+            <g transform="translate(${wx}, 142) rotate(-25)">
+              <rect x="-3" y="-62" width="6" height="66" rx="2" fill="${weapon.accent}" stroke="${weapon.color}" stroke-width="2" />
+              <rect x="-11" y="-8" width="22" height="5" rx="2" fill="#facc15" />
+              <text x="0" y="-36" text-anchor="middle" font-size="20">${weapon.icon}</text>
+            </g>
+          `;
+        }
+        if (shield) {
+          const sx = isBack ? 62 : 154;
+          html += `
+            <g transform="translate(${sx}, 136)">
+              <path d="M -16 -22 L 16 -22 L 14 14 L 0 26 L -14 14 Z"
+                    fill="${shield.color}" stroke="${shield.accent}" stroke-width="2.5" />
+              <text x="0" y="6" text-anchor="middle" font-size="16">${shield.icon}</text>
+            </g>
+          `;
+        }
+      } else {
+        // SIDE PROFILE VIEWS (1 = Right Side, 3 = Left Side)
+        const dir = angle === 1 ? 1 : -1;
+        html += `
+          <g transform="translate(110, 0) scale(${dir}, 1) translate(-110, 0)">
+            <!-- Side Leg & Boot -->
+            <rect x="97" y="148" width="26" height="68" rx="7" fill="${legsColor}" stroke="${legsAccent}" stroke-width="1.5" />
+            <rect x="95" y="210" width="34" height="22" rx="6" fill="${bootColor}" stroke="#1c1917" stroke-width="1.5" />
+
+            <!-- Side Torso -->
+            <rect x="90" y="84" width="40" height="68" rx="10" fill="${bodyColor}" stroke="${bodyAccent}" stroke-width="2" />
+
+            <!-- Side Head -->
+            <rect x="95" y="42" width="32" height="40" rx="14" fill="${skin}" stroke="${skinShade}" stroke-width="1.5" />
+            <circle cx="120" cy="59" r="2.5" fill="#1c1917" />
+            ${head ? `<path d="M 92 52 Q 112 24 130 52 L 130 74 L 114 74 L 114 62 L 92 62 Z" fill="${head.color}" stroke="${head.accent}" stroke-width="2" />` : ''}
+
+            <!-- Side Arm -->
+            <rect x="101" y="90" width="18" height="52" rx="8" fill="${body ? bodyColor : skin}" stroke="${bodyAccent}" stroke-width="1.5" />
+            <circle cx="110" cy="144" r="9" fill="${gloveColor}" stroke="#1c1917" stroke-width="1.5" />
+
+            ${weapon ? `
+              <g transform="translate(114, 142) rotate(32)">
+                <rect x="-3" y="-65" width="6" height="68" rx="2" fill="${weapon.accent}" stroke="${weapon.color}" stroke-width="2" />
+                <text x="0" y="-36" text-anchor="middle" font-size="20">${weapon.icon}</text>
+              </g>
+            ` : ''}
+          </g>
+        `;
+      }
+
+      svg.innerHTML = html;
+    }
+
+    // Enable drag-to-rotate on Character Stage
+    function initCharacterDragRotate() {
+      const stage = document.getElementById('character-stage');
+      if (!stage) return;
+      let startX = null;
+
+      stage.addEventListener('pointerdown', e => {
+        startX = e.clientX;
+      });
+      stage.addEventListener('pointermove', e => {
+        if (startX === null) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 36) {
+          rotateCharacter(dx > 0 ? 1 : -1);
+          startX = e.clientX;
+        }
+      });
+      stage.addEventListener('pointerup', () => { startX = null; });
+      stage.addEventListener('pointercancel', () => { startX = null; });
+    }
+
+    // =========================================================================
+    // 6. SKILLING & PROCESSING ENGINE (MATERIAL CONSUMING + RARE DROPS)
+    // =========================================================================
+    function getEffectiveActionDuration(skillId, method) {
+      const bonuses = getEquippedBonuses();
+      const skillLvl = getDisplayLevel(state.skills[skillId] || 0);
+      // Realistic OSRS level-based success/efficiency curve (+0.1% per level above requirement, up to +9.8%)
+      const lvlSpeed = Math.min(0.10, Math.max(0, (skillLvl - method.lvl) * 0.001));
+      const isCombat = ['attack', 'strength', 'defence', 'hitpoints', 'ranged', 'magic', 'slayer'].includes(skillId);
+      const totalSpeed = bonuses.speedBonus + lvlSpeed + (isCombat ? bonuses.cmbSpeedBonus : 0);
+      // Snap to realistic OSRS 0.6s game tick boundaries (minimum 2 ticks = 1.2s)
+      const rawSec = method.time / (1 + totalSpeed);
+      return Math.max(1.2, Math.round(rawSec / 0.6) * 0.6);
+    }
+
+    function hasRequiredMaterials(method) {
+      if (!method.req) return true;
+      for (const [itemId, qty] of Object.entries(method.req)) {
+        if ((state.bank[itemId] || 0) < qty) return false;
+      }
+      return true;
+    }
+
+    function startTraining(skillId, methodId) {
+      const methods = TRAINING_METHODS[skillId] || [];
+      const method = methods.find(m => m.id === methodId);
+      if (!method) return;
+
+      const curLvl = getDisplayLevel(state.skills[skillId] || 0);
+      if (curLvl < method.lvl) {
+        showToast(`You need level ${method.lvl} ${skillId} for ${method.name}.`, 'red');
+        return;
+      }
+
+      if (!hasRequiredMaterials(method)) {
+        showToast(`Missing required materials in Bank for ${method.name}!`, 'red');
+        return;
+      }
+
+      state.activeAction = {
+        skillId,
+        methodId,
+        progressMs: 0
+      };
+      saveGame();
+      renderSkillsTab();
+      updateFloatingWidgets();
+      showToast(`Started: ${method.name}`, 'green');
+    }
+
+    function stopTraining() {
+      state.activeAction = null;
+      saveGame();
+      renderSkillsTab();
+      updateFloatingWidgets();
+    }
+
+    function completeSingleAction(skillId, method, silent = false) {
+      if (!hasRequiredMaterials(method)) {
+        state.activeAction = null;
+        if (!silent) {
+          showToast(`Out of materials! Paused ${method.name}.`, 'red');
+          renderSkillsTab();
+        }
+        return false;
+      }
+
+      // Consume materials from bank
+      if (method.req) {
+        for (const [itemId, qty] of Object.entries(method.req)) {
+          state.bank[itemId] -= qty;
+          if (state.bank[itemId] <= 0) delete state.bank[itemId];
+        }
+      }
+
+      // Award XP (with gear bonus)
+      const bonuses = getEquippedBonuses();
+      const prevLvl = getDisplayLevel(state.skills[skillId] || 0);
+      const gainedXp = method.xp * (1 + bonuses.xpBonus);
+      state.skills[skillId] = (state.skills[skillId] || 0) + gainedXp;
+
+      // Secondary Hitpoints XP on combat skills
+      if (['attack', 'strength', 'defence', 'ranged', 'magic', 'slayer'].includes(skillId)) {
+        state.skills.hitpoints = (state.skills.hitpoints || 0) + gainedXp * 0.33;
+      }
+
+      const newLvl = getDisplayLevel(state.skills[skillId]);
+      if (!silent && newLvl > prevLvl) {
+        showToast(`🎉 Congratulations! Your ${skillId.toUpperCase()} level is now ${newLvl}!`, 'gold');
+      }
+
+      // Severely reduced direct coin drops (0 gp on most skilling, tiny scraps on combat/thieving)
+      if (method.gp && method.gp > 0) {
+        const gpEarned = Math.max(1, Math.floor(method.gp * (0.6 + Math.random() * 0.8)));
+        state.coins += gpEarned;
+      }
+
+      // Produce output items into Bank
+      if (method.out) {
+        for (const [itemId, qty] of Object.entries(method.out)) {
+          state.bank[itemId] = (state.bank[itemId] || 0) + qty;
+        }
+      }
+
+      // Rare / Pet Drop Roll
+      if (method.rareDrop && ITEMS[method.rareDrop]) {
+        const baseChance = 0.004; // 1 in 250 base per action
+        const luckMult = 1 + bonuses.luckBonus;
+        if (Math.random() < baseChance * luckMult) {
+          state.bank[method.rareDrop] = (state.bank[method.rareDrop] || 0) + 1;
+          if (!silent) {
+            showToast(`✨ ULTRA RARE DROP: ${ITEMS[method.rareDrop].name}!`, 'gold');
+          }
+        }
+      }
+
+      return true;
+    }
+
+    // =========================================================================
+    // 7. GRAND EXCHANGE: 2-MIN TICKS, DYNAMIC PRICE-RATIO VELOCITY & CHARTS
+    // =========================================================================
+    function getMarketStatusLabel(mkt) {
+      if (!mkt || !mkt.prevPrice) return { text: 'Stable', cls: 'bg-stone-800 text-stone-300' };
+      const pct = ((mkt.price - mkt.prevPrice) / mkt.prevPrice) * 100;
+      if (pct <= -8) return { text: `Market Crash (${pct.toFixed(1)}%)`, cls: 'bg-red-950 text-red-400 border border-red-700' };
+      if (pct <= -2.5) return { text: `Pullback (${pct.toFixed(1)}%)`, cls: 'bg-orange-950 text-orange-300 border border-orange-700' };
+      if (pct >= 8) return { text: `Skyrocketing (+${pct.toFixed(1)}%)`, cls: 'bg-emerald-950 text-emerald-300 border border-emerald-600' };
+      if (pct >= 2.5) return { text: `Rallying (+${pct.toFixed(1)}%)`, cls: 'bg-lime-950 text-lime-300 border border-lime-700' };
+      return { text: `Stable (${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%)`, cls: 'bg-stone-800 text-stone-300' };
+    }
+
+    // Execute a 2-minute Grand Exchange market price tick
+    function executeGEMarketTick(silent = false) {
+      const now = Date.now();
+      Object.entries(state.market).forEach(([itemId, mkt]) => {
+        const guide = mkt.guidePrice || ITEMS[itemId]?.price || 100;
+        mkt.prevPrice = mkt.price;
+
+        // Mean-reverting stochastic walk with occasional volatility spikes
+        const deviationFromGuide = (mkt.price - guide) / guide;
+        const meanReversion = -deviationFromGuide * 0.14;
+        const shock = Math.random() < 0.08 ? (Math.random() - 0.5) * 0.24 : (Math.random() - 0.5) * 0.09;
+        mkt.momentum = (mkt.momentum || 0) * 0.45 + shock + meanReversion;
+
+        const pctChange = Math.max(-0.22, Math.min(0.25, mkt.momentum));
+        const nextPrice = Math.max(1, Math.round(mkt.price * (1 + pctChange)));
+        mkt.price = nextPrice;
+
+        mkt.history.push({ t: now, price: nextPrice });
+        if (mkt.history.length > 720) {
+          mkt.history.shift();
+        }
+      });
+
+      if (!silent) {
+        if (currentTab === 'ge') {
+          renderGESlots();
+          renderGECatalog();
+          renderSelectedGEItem();
+        }
+        if (currentTab === 'bank') renderBank();
+      }
+    }
+
+    /**
+     * Calculates realistic, non-constant fill speed (units/sec) for a GE offer.
+     * - Selling at 120 when market is 100 starts very slow; if market climbs toward 120,
+     *   fill rate accelerates sharply; if market drops into the 80s, fill rate crawls or stalls at 0!
+     * - Buying at 80 when market is 100 starts very slow; if market drops toward 80,
+     *   fill rate accelerates; if market climbs to 120, fill rate stalls at 0!
+     * - Adds organic order-book wave/jitter so progress never looks robotic.
+     */
+    function calculateGEFillVelocity(offer, nowMs) {
+      const mkt = state.market[offer.itemId];
+      if (!mkt) return { unitsPerSec: 0, realismPct: 0, status: 'No Market' };
+
+      const marketPrice = mkt.price;
+      const offerPrice = offer.priceEach;
+      const guidePrice = mkt.guidePrice || marketPrice;
+
+      // Ratio > 1.0 means favorable to counterparty (fills fast)
+      // Ratio < 1.0 means greedy offer (fills slow or stalls)
+      const competitiveness = offer.type === 'sell'
+        ? (marketPrice / Math.max(1, offerPrice))
+        : (offerPrice / Math.max(1, marketPrice));
+
+      // Hard stall threshold if price is way out of line (>32% worse than market)
+      if (competitiveness < 0.68) {
+        return {
+          unitsPerSec: 0,
+          realismPct: Math.max(0, Math.round(competitiveness * 100)),
+          status: offer.type === 'sell' ? 'Stalled (Ask too high)' : 'Stalled (Bid too low)'
+        };
+      }
+
+      // Base liquidity depends on item price tier (cheaper resources trade in higher volume)
+      const baseLiquidity = guidePrice <= 100 ? 4.5
+        : guidePrice <= 1500 ? 2.2
+        : guidePrice <= 50000 ? 0.65
+        : guidePrice <= 5000000 ? 0.14
+        : 0.04;
+
+      // Nonlinear curve: around 1.0 is normal speed; 0.85 is ~18% speed; 1.15 is ~240% speed
+      let priceCurve;
+      if (competitiveness >= 1.0) {
+        priceCurve = 1 + Math.pow(competitiveness - 1.0, 1.35) * 9.5;
+      } else {
+        // Drops steeply from 1.0 down to 0.68
+        const norm = (competitiveness - 0.68) / 0.32; // 0..1
+        priceCurve = Math.pow(norm, 2.7);
+      }
+
+      // Continuous organic order-book fluctuation (never perfectly constant!)
+      const phase = (offer.createdAt % 10000) * 0.001;
+      const wave1 = Math.sin(nowMs * 0.0017 + phase) * 0.28;
+      const wave2 = Math.cos(nowMs * 0.0043 + phase * 2) * 0.16;
+      const microBurst = Math.sin(nowMs * 0.0006 + phase) > 0.72 ? 1.45 : 0.92;
+      const organicFactor = Math.max(0.15, (1 + wave1 + wave2) * microBurst);
+
+      const unitsPerSec = baseLiquidity * priceCurve * organicFactor;
+      const realismPct = Math.min(100, Math.max(1, Math.round(competitiveness * 100)));
+
+      let status = 'Steady';
+      if (competitiveness >= 1.08) status = 'Fast Fill';
+      else if (competitiveness >= 0.96) status = 'Active';
+      else if (competitiveness >= 0.82) status = 'Slow (Waiting for market)';
+      else status = 'Crawling (Far from market)';
+
+      return { unitsPerSec, realismPct, status };
+    }
+
+    function advanceGEOffers(dtSec, nowMs, silent = false) {
+      let changed = false;
+      state.geSlots.forEach((offer, idx) => {
+        if (!offer || offer.filled >= offer.qty) return;
+
+        const vel = calculateGEFillVelocity(offer, nowMs);
+        offer.lastVelocity = vel.unitsPerSec;
+        offer.lastStatus = vel.status;
+        offer.lastRealism = vel.realismPct;
+
+        if (vel.unitsPerSec <= 0) return;
+
+        offer.partialProgress = (offer.partialProgress || 0) + vel.unitsPerSec * dtSec;
+        if (offer.partialProgress >= 1) {
+          const wholeUnits = Math.min(offer.qty - offer.filled, Math.floor(offer.partialProgress));
+          offer.partialProgress -= wholeUnits;
+          offer.filled += wholeUnits;
+
+          if (offer.type === 'buy') {
+            offer.claimableItems = (offer.claimableItems || 0) + wholeUnits;
+          } else {
+            offer.claimableCoins = (offer.claimableCoins || 0) + wholeUnits * offer.priceEach;
+          }
+          changed = true;
+
+          if (!silent && offer.filled >= offer.qty) {
+            showToast(`⚖️ GE Offer Complete: ${offer.type.toUpperCase()} ${formatNum(offer.qty)}x ${ITEMS[offer.itemId]?.name}!`, 'gold');
+          }
+        }
+      });
+      return changed;
+    }
+
+    function submitGEOrder(type) {
+      const slotIdx = state.geSlots.findIndex(s => s === null);
+      if (slotIdx === -1) {
+        showToast('All 6 Grand Exchange slots are full! Collect or abort an offer first.', 'red');
+        return;
+      }
+
+      const item = ITEMS[selectedGEItemId];
+      if (!item) return;
+
+      const qty = Math.max(1, Math.floor(Number(document.getElementById('ge-order-qty').value) || 0));
+      const priceEach = Math.max(1, Math.floor(Number(document.getElementById('ge-order-price').value) || 0));
+      const totalCost = qty * priceEach;
+
+      if (type === 'buy') {
+        if (state.coins < totalCost) {
+          showToast(`Not enough coins! Need ${formatNum(totalCost)} gp.`, 'red');
+          return;
+        }
+        state.coins -= totalCost;
+      } else {
+        const owned = state.bank[item.id] || 0;
+        if (owned < qty) {
+          showToast(`You only have ${formatNum(owned)}x ${item.name} in your Bank.`, 'red');
+          return;
+        }
+        state.bank[item.id] -= qty;
+        if (state.bank[item.id] <= 0) delete state.bank[item.id];
+      }
+
+      state.geSlots[slotIdx] = {
+        type,
+        itemId: item.id,
+        qty,
+        filled: 0,
+        partialProgress: 0,
+        priceEach,
+        claimableItems: 0,
+        claimableCoins: 0,
+        createdAt: Date.now(),
+        lastVelocity: 0,
+        lastStatus: 'Evaluating...',
+        lastRealism: 100
+      };
+
+      saveGame();
+      updateHeaderStats();
+      renderGESlots();
+      renderSelectedGEItem();
+      updateFloatingWidgets();
+      showToast(`Placed ${type.toUpperCase()} offer for ${formatNum(qty)}x ${item.name} @ ${formatNum(priceEach)} gp ea`, 'green');
+    }
+
+    function collectGESlot(idx) {
+      const offer = state.geSlots[idx];
+      if (!offer) return;
+
+      let collectedSomething = false;
+      if (offer.claimableItems > 0) {
+        state.bank[offer.itemId] = (state.bank[offer.itemId] || 0) + offer.claimableItems;
+        offer.claimableItems = 0;
+        collectedSomething = true;
+      }
+      if (offer.claimableCoins > 0) {
+        state.coins += offer.claimableCoins;
+        offer.claimableCoins = 0;
+        collectedSomething = true;
+      }
+
+      if (offer.filled >= offer.qty) {
+        state.geSlots[idx] = null;
+        collectedSomething = true;
+      }
+
+      if (collectedSomething) {
+        saveGame();
+        updateHeaderStats();
+        renderGESlots();
+        renderSelectedGEItem();
+        renderBank();
+        updateFloatingWidgets();
+        showToast('Collected Grand Exchange returns!', 'gold');
+      }
+    }
+
+    function abortGESlot(idx) {
+      const offer = state.geSlots[idx];
+      if (!offer) return;
+
+      const remaining = offer.qty - offer.filled;
+      if (offer.type === 'buy') {
+        const refundCoins = remaining * offer.priceEach + (offer.claimableCoins || 0);
+        state.coins += refundCoins;
+        if (offer.claimableItems > 0) {
+          state.bank[offer.itemId] = (state.bank[offer.itemId] || 0) + offer.claimableItems;
+        }
+      } else {
+        const refundItems = remaining + (offer.claimableItems || 0);
+        if (refundItems > 0) {
+          state.bank[offer.itemId] = (state.bank[offer.itemId] || 0) + refundItems;
+        }
+        if (offer.claimableCoins > 0) {
+          state.coins += offer.claimableCoins;
+        }
+      }
+
+      state.geSlots[idx] = null;
+      saveGame();
+      updateHeaderStats();
+      renderGESlots();
+      renderSelectedGEItem();
+      renderBank();
+      updateFloatingWidgets();
+      showToast('Offer aborted & remaining items/coins refunded.', 'stone');
+    }
+
+    function collectAllGE() {
+      for (let i = 0; i < 6; i++) {
+        if (state.geSlots[i]) collectGESlot(i);
+      }
+    }
+
+    // =========================================================================
+    // 8. TRUE OFFLINE AFK CALCULATION
+    // =========================================================================
+    function processOfflineProgress(elapsedSec) {
+      let actionsCompleted = 0;
+      const startXp = Object.values(state.skills).reduce((a, b) => a + b, 0);
+
+      // 1. Offline Skilling
+      if (state.activeAction) {
+        const { skillId, methodId } = state.activeAction;
+        const method = (TRAINING_METHODS[skillId] || []).find(m => m.id === methodId);
+        if (method) {
+          const dur = getEffectiveActionDuration(skillId, method);
+          const maxPossible = Math.floor(elapsedSec / dur);
+          for (let i = 0; i < maxPossible; i++) {
+            if (!completeSingleAction(skillId, method, true)) break;
+            actionsCompleted++;
+          }
+        }
+      }
+
+      // 2. Offline GE Ticks & Offer Fills
+      const ticksPassed = Math.floor(elapsedSec / GE_TICK_DURATION_SEC);
+      const stepSec = Math.min(GE_TICK_DURATION_SEC, elapsedSec);
+      const steps = Math.max(1, Math.min(240, ticksPassed || 1));
+      const dtPerStep = elapsedSec / steps;
+
+      for (let s = 0; s < steps; s++) {
+        advanceGEOffers(dtPerStep, Date.now() - (steps - s) * dtPerStep * 1000, true);
+        if (ticksPassed > 0 && s < ticksPassed) {
+          executeGEMarketTick(true);
+        }
+      }
+
+      const endXp = Object.values(state.skills).reduce((a, b) => a + b, 0);
+      const gainedXp = Math.round(endXp - startXp);
+
+      setTimeout(() => {
+        const mins = Math.floor(elapsedSec / 60);
+        showToast(`⏱️ Welcome back! Offline for ${mins}m: +${formatNum(gainedXp)} XP (${formatNum(actionsCompleted)} actions) & GE orders updated.`, 'gold');
+      }, 450);
+    }
+
+    // =========================================================================
+    // 9. UI RENDERING: SKILLS, GE (3x2 + CHARTS), CHARACTER, BANK & SHOP
+    // =========================================================================
+    function switchTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      const activePanel = document.getElementById(`tab-${tabId}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.remove('ring-2', 'ring-amber-400', 'bg-amber-900/40');
+      });
+      const activeBtn = document.getElementById(`nav-${tabId}`);
+      if (activeBtn) activeBtn.classList.add('ring-2', 'ring-amber-400');
+
+      if (tabId === 'skills') renderSkillsTab();
+      if (tabId === 'ge') {
+        renderGESlots();
+        renderGECatalog();
+        renderSelectedGEItem();
+      }
+      if (tabId === 'equipment') renderEquipmentTab();
+      if (tabId === 'bank') renderBank();
+      if (tabId === 'shop') renderShop();
+    }
+
+    function updateHeaderStats() {
+      document.getElementById('header-coins').textContent = `${formatCompact(state.coins)} gp`;
+      let totalLvl = 0;
+      let totalXp = 0;
+      SKILLS_LIST.forEach(s => {
+        const xp = state.skills[s.id] || 0;
+        totalLvl += getDisplayLevel(xp);
+        totalXp += xp;
+      });
+      document.getElementById('header-total-lvl').textContent = formatNum(totalLvl);
+      document.getElementById('header-combat-lvl').textContent = getCombatLevel();
+      const totalXpEl = document.getElementById('skills-total-xp');
+      if (totalXpEl) totalXpEl.textContent = `Total XP: ${formatNum(Math.floor(totalXp))}`;
+      document.getElementById('nav-bank-count').textContent = Object.keys(state.bank).length;
+      document.getElementById('float-act-lvl').textContent = `Total Lvl: ${totalLvl}`;
+    }
+
+    // --- RENDER SKILLS TAB ---
+    function renderSkillsTab() {
+      const grid = document.getElementById('skills-grid');
+      if (!grid) return;
+
+      const bonuses = getEquippedBonuses();
+      const bonusSummary = document.getElementById('active-bonuses-summary');
+      if (bonusSummary) {
+        bonusSummary.textContent = `+${Math.round(bonuses.speedBonus * 100)}% Speed • +${Math.round(bonuses.xpBonus * 100)}% XP • +${Math.round(bonuses.luckBonus * 100)}% Luck`;
+      }
+
+      grid.innerHTML = SKILLS_LIST.map(s => {
+        const xp = state.skills[s.id] || 0;
+        const dispLvl = getDisplayLevel(xp);
+        const virtLvl = getVirtualLevel(xp);
+        const isSelected = selectedSkillId === s.id;
+        const isTraining = state.activeAction && state.activeAction.skillId === s.id;
+
+        const nextLvlXp = XP_TABLE[virtLvl + 1] || XP_TABLE[126];
+        const curLvlXp = XP_TABLE[virtLvl] || 0;
+        const pct = Math.min(100, Math.max(0, ((xp - curLvlXp) / Math.max(1, nextLvlXp - curLvlXp)) * 100));
+
+        return `
+          <button onclick="selectSkill('${s.id}')"
+            class="osrs-slot rounded-lg p-2 text-left relative overflow-hidden flex flex-col justify-between ${isSelected ? 'ring-2 ring-amber-400 bg-stone-800/90' : ''} ${isTraining ? 'border-emerald-500' : ''}">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-base">${s.icon}</span>
+              <span class="font-mono-num text-xs font-bold ${dispLvl >= 99 ? 'text-amber-300' : 'text-stone-100'}">
+                ${dispLvl}${virtLvl > 99 ? `<span class="text-[10px] text-cyan-300">(${virtLvl})</span>` : '<span class="text-[10px] text-stone-500">/99</span>'}
+              </span>
+            </div>
+            <div class="text-[11px] font-semibold text-stone-300 truncate mt-0.5">${s.name}</div>
+            <div class="w-full h-1 bg-stone-950 rounded-full mt-1 overflow-hidden">
+              <div class="h-full ${isTraining ? 'bg-emerald-400' : 'bg-amber-500'}" style="width: ${pct}%"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      renderSelectedSkillMethods();
+    }
+
+    function selectSkill(skillId) {
+      selectedSkillId = skillId;
+      renderSkillsTab();
+    }
+
+    function renderSelectedSkillMethods() {
+      const skill = SKILLS_LIST.find(s => s.id === selectedSkillId) || SKILLS_LIST[0];
+      const xp = state.skills[skill.id] || 0;
+      const dispLvl = getDisplayLevel(xp);
+      const virtLvl = getVirtualLevel(xp);
+      const nextXp = XP_TABLE[virtLvl + 1] || XP_TABLE[126];
+      const remXp = Math.max(0, Math.ceil(nextXp - xp));
+
+      const header = document.getElementById('skill-detail-header');
+      header.innerHTML = `
+        <div class="flex items-center gap-2.5">
+          <span class="text-3xl">${skill.icon}</span>
+          <div>
+            <h3 class="font-osrs text-lg font-bold text-[#ffcf3f]">${skill.name} — Level ${dispLvl}${virtLvl > 99 ? ` (Virtual ${virtLvl})` : ''}</h3>
+            <div class="text-xs text-stone-300 font-mono-num">
+              XP: <span class="text-white font-semibold">${formatNum(Math.floor(xp))}</span> •
+              Next Level: <span class="text-amber-300">${formatNum(remXp)} XP</span>
+            </div>
+          </div>
+        </div>
+        ${state.activeAction?.skillId === skill.id ? `<button onclick="stopTraining()" class="osrs-btn osrs-btn-red rounded-lg px-3 py-1.5 text-xs font-bold">Stop Training</button>` : ''}
+      `;
+
+      const methods = TRAINING_METHODS[skill.id] || [];
+      const listEl = document.getElementById('skill-methods-list');
+      const bonuses = getEquippedBonuses();
+
+      listEl.innerHTML = methods.map(m => {
+        const unlocked = dispLvl >= m.lvl;
+        const isRunning = state.activeAction?.skillId === skill.id && state.activeAction?.methodId === m.id;
+        const effTime = getEffectiveActionDuration(skill.id, m);
+        const effXp = m.xp * (1 + bonuses.xpBonus);
+        const actionsPerHour = Math.round(3600 / effTime);
+        const xpPerHour = Math.round(actionsPerHour * effXp);
+        const hasMats = hasRequiredMaterials(m);
+        const ticksCount = Math.round(effTime / 0.6);
+
+        const reqHtml = m.req ? Object.entries(m.req).map(([id, q]) => {
+          const owned = state.bank[id] || 0;
+          const ok = owned >= q;
+          return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] ${ok ? 'bg-stone-800 text-stone-200' : 'bg-red-950 text-red-300 border border-red-700'}">${ITEMS[id]?.icon || '📦'} ${q}x ${ITEMS[id]?.name || id} (${formatCompact(owned)})</span>`;
+        }).join(' ') : '<span class="text-[10px] text-emerald-400">No materials required</span>';
+
+        const outHtml = m.out && Object.keys(m.out).length > 0 ? Object.entries(m.out).map(([id, q]) => {
+          return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] bg-amber-950/60 border border-amber-800/60 text-amber-200">${ITEMS[id]?.icon || '📦'} +${q} ${ITEMS[id]?.name || id}</span>`;
+        }).join(' ') : '';
+
+        return `
+          <div class="osrs-slot rounded-xl p-3 flex flex-col justify-between ${isRunning ? 'ring-2 ring-emerald-400 bg-emerald-950/20' : ''} ${!unlocked ? 'opacity-55' : ''}">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="font-bold text-sm text-stone-100">${m.name}</div>
+                <span class="font-mono-num text-[11px] px-2 py-0.5 rounded ${unlocked ? 'bg-amber-900/50 text-amber-300' : 'bg-red-950 text-red-300'}">Lvl ${m.lvl}</span>
+              </div>
+              <div class="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] font-mono-num text-stone-300">
+                <span class="text-emerald-400">+${effXp.toFixed(1)} XP</span>
+                <span>•</span>
+                <span title="${ticksCount} OSRS game ticks">${effTime.toFixed(1)}s (${ticksCount}t)</span>
+                <span>•</span>
+                <span class="text-amber-300 font-semibold">${formatCompact(xpPerHour)} XP/hr</span>
+                <span class="text-stone-400">(${formatNum(actionsPerHour)}/hr)</span>
+              </div>
+
+              <div class="mt-2 space-y-1">
+                <div class="flex flex-wrap gap-1">${reqHtml}</div>
+                ${outHtml ? `<div class="flex flex-wrap gap-1">${outHtml}</div>` : ''}
+                ${m.rareDrop ? `<div class="text-[10px] text-purple-300">✨ Rare Drop: ${ITEMS[m.rareDrop]?.name}</div>` : ''}
+              </div>
+            </div>
+
+            <div class="mt-3 pt-2 border-t border-stone-800 flex items-center justify-between">
+              ${!unlocked
+                ? `<span class="text-[11px] text-red-400 font-semibold">Locked (Need Lvl ${m.lvl})</span>`
+                : isRunning
+                  ? `<button onclick="stopTraining()" class="w-full osrs-btn osrs-btn-red rounded-lg py-1.5 text-xs font-bold">Active (Click to Stop)</button>`
+                  : `<button onclick="startTraining('${skill.id}', '${m.id}')" ${!hasMats ? 'disabled' : ''} class="w-full osrs-btn osrs-btn-green rounded-lg py-1.5 text-xs font-bold">${hasMats ? 'Train Action' : 'Need Materials'}</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- RENDER GRAND EXCHANGE (3x2 GRID + CATALOG + HISTORY CHART) ---
+    function renderGESlots() {
+      const grid = document.getElementById('ge-slots-grid');
+      if (!grid) return;
+
+      const now = Date.now();
+      grid.innerHTML = state.geSlots.map((offer, idx) => {
+        if (!offer) {
+          return `
+            <div class="osrs-slot rounded-xl p-3.5 min-h-[148px] flex flex-col items-center justify-center text-center border-dashed border-stone-700">
+              <div class="text-2xl opacity-40 mb-1">⚖️</div>
+              <div class="text-xs font-bold text-stone-400">Grand Exchange Slot ${idx + 1}</div>
+              <div class="text-[11px] text-stone-500 mt-0.5">Select an item below to place a Buy or Sell offer</div>
+            </div>
+          `;
+        }
+
+        const item = ITEMS[offer.itemId];
+        const mkt = state.market[offer.itemId];
+        const vel = calculateGEFillVelocity(offer, now);
+        const pct = Math.min(100, ((offer.filled + (offer.partialProgress || 0)) / offer.qty) * 100);
+        const isDone = offer.filled >= offer.qty;
+        const hasCollect = (offer.claimableItems > 0) || (offer.claimableCoins > 0) || isDone;
+
+        return `
+          <div class="osrs-slot rounded-xl p-3 flex flex-col justify-between ${isDone ? 'ring-2 ring-emerald-400' : ''}">
+            <div>
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded ${offer.type === 'buy' ? 'bg-emerald-950 text-emerald-300 border border-emerald-700' : 'bg-red-950 text-red-300 border border-red-700'}">
+                  ${offer.type} Offer
+                </span>
+                <span class="text-[10px] font-mono-num text-stone-400">Slot #${idx + 1}</span>
+              </div>
+
+              <div class="flex items-center gap-2 mt-2">
+                <span class="text-2xl">${item?.icon || '📦'}</span>
+                <div class="min-w-0 flex-1">
+                  <div class="font-bold text-xs text-stone-100 truncate">${item?.name || offer.itemId}</div>
+                  <div class="text-[11px] font-mono-num text-stone-300">
+                    Offer: <span class="text-[#ffcf3f]">${formatNum(offer.priceEach)}</span> ea • Mkt: <span class="text-cyan-300">${formatNum(mkt?.price || 0)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Progress Bar -->
+              <div class="mt-2.5">
+                <div class="flex justify-between text-[10px] font-mono-num mb-1">
+                  <span class="text-stone-300">${formatNum(offer.filled)} / ${formatNum(offer.qty)}</span>
+                  <span class="${isDone ? 'text-emerald-400 font-bold' : vel.unitsPerSec === 0 ? 'text-red-400' : 'text-amber-300'}">
+                    ${isDone ? 'Completed!' : `${vel.status} (${vel.unitsPerSec.toFixed(2)}/s)`}
+                  </span>
+                </div>
+                <div class="w-full h-2.5 bg-stone-950 rounded-full overflow-hidden border border-stone-800">
+                  <div class="h-full transition-all duration-150 ${isDone ? 'bg-emerald-400' : vel.unitsPerSec === 0 ? 'bg-red-500' : 'bg-amber-400'}" style="width: ${pct}%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-2.5 pt-2 border-t border-stone-800 flex items-center justify-between gap-1.5">
+              ${hasCollect
+                ? `<button onclick="collectGESlot(${idx})" class="flex-1 osrs-btn osrs-btn-green rounded py-1 text-[11px] font-bold">
+                    Collect ${offer.claimableItems > 0 ? `(${formatNum(offer.claimableItems)}x)` : offer.claimableCoins > 0 ? `(${formatCompact(offer.claimableCoins)} gp)` : ''}
+                   </button>`
+                : `<span class="text-[10px] text-stone-400">Realism: ${vel.realismPct}%</span>`
+              }
+              ${!isDone ? `<button onclick="abortGESlot(${idx})" class="osrs-btn osrs-btn-red rounded px-2 py-1 text-[11px] font-bold">Abort</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderGECatalog() {
+      const list = document.getElementById('ge-catalog-list');
+      if (!list) return;
+
+      const query = (document.getElementById('ge-search-input')?.value || '').toLowerCase();
+      const cat = document.getElementById('ge-cat-filter')?.value || 'all';
+
+      const tradeables = Object.values(ITEMS).filter(it => {
+        if (!it.tradeable) return false;
+        if (cat !== 'all' && it.cat !== cat) return false;
+        if (query && !it.name.toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      list.innerHTML = tradeables.map(it => {
+        const mkt = state.market[it.id];
+        const status = getMarketStatusLabel(mkt);
+        const isSelected = selectedGEItemId === it.id;
+        const owned = state.bank[it.id] || 0;
+
+        // Build tiny SVG sparkline from last 16 ticks
+        const hist = (mkt?.history || []).slice(-16);
+        let sparkSvg = '';
+        if (hist.length > 1) {
+          const prices = hist.map(h => h.price);
+          const minP = Math.min(...prices);
+          const maxP = Math.max(...prices);
+          const span = Math.max(1, maxP - minP);
+          const pts = prices.map((p, i) => {
+            const x = (i / (prices.length - 1)) * 54;
+            const y = 18 - ((p - minP) / span) * 16;
+            return `${x.toFixed(1)},${y.toFixed(1)}`;
+          }).join(' ');
+          const up = prices[prices.length - 1] >= prices[0];
+          sparkSvg = `<svg width="56" height="20" class="shrink-0"><polyline fill="none" stroke="${up ? '#4ade80' : '#f87171'}" stroke-width="1.6" points="${pts}" /></svg>`;
+        }
+
+        return `
+          <button onclick="selectGEItem('${it.id}')" class="w-full osrs-slot rounded-lg px-2.5 py-2 flex items-center justify-between gap-2 text-left ${isSelected ? 'ring-2 ring-amber-400 bg-stone-800' : ''}">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-lg shrink-0">${it.icon}</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-stone-100 truncate">${it.name}</div>
+                <div class="text-[10px] text-stone-400 font-mono-num">Bank: ${formatNum(owned)} • <span class="${status.text.includes('-') ? 'text-red-400' : 'text-emerald-400'}">${status.text.split(' ')[0]}</span></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${sparkSvg}
+              <div class="text-right font-mono-num">
+                <div class="text-xs font-bold text-[#ffcf3f]">${formatCompact(mkt?.price || it.price)}</div>
+                <div class="text-[9px] text-stone-500">gp ea</div>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectGEItem(itemId) {
+      selectedGEItemId = itemId;
+      const mkt = state.market[itemId];
+      const priceInput = document.getElementById('ge-order-price');
+      if (priceInput && mkt) {
+        priceInput.value = mkt.price;
+      }
+      renderGECatalog();
+      renderSelectedGEItem();
+    }
+
+    function setGEChartRange(range) {
+      geChartRange = range;
+      document.querySelectorAll('.ge-tf-btn').forEach(b => {
+        b.classList.remove('bg-amber-600', 'text-black');
+        b.classList.add('text-stone-400');
+      });
+      const active = document.getElementById(`ge-tf-${range}`);
+      if (active) {
+        active.classList.add('bg-amber-600', 'text-black');
+        active.classList.remove('text-stone-400');
+      }
+      drawGEHistoryCanvas();
+    }
+
+    function renderSelectedGEItem() {
+      const item = ITEMS[selectedGEItemId];
+      const mkt = state.market[selectedGEItemId];
+      if (!item || !mkt) return;
+
+      document.getElementById('ge-selected-icon').textContent = item.icon;
+      document.getElementById('ge-selected-name').textContent = item.name;
+      document.getElementById('ge-selected-price').textContent = `${formatNum(mkt.price)} gp`;
+      document.getElementById('ge-selected-guide').textContent = `${formatNum(mkt.guidePrice)} gp`;
+      document.getElementById('ge-selected-owned').textContent = formatNum(state.bank[item.id] || 0);
+
+      const trend = getMarketStatusLabel(mkt);
+      const trendEl = document.getElementById('ge-selected-trend');
+      trendEl.textContent = trend.text;
+      trendEl.className = `text-[11px] px-2 py-0.5 rounded-full font-semibold ${trend.cls}`;
+
+      updateGEOrderPreview();
+      drawGEHistoryCanvas();
+    }
+
+    function adjustGEPricePct(delta) {
+      const el = document.getElementById('ge-order-price');
+      if (!el) return;
+      const cur = Math.max(1, Number(el.value) || 1);
+      el.value = Math.max(1, Math.round(cur * (1 + delta)));
+      updateGEOrderPreview();
+    }
+
+    function setMaxGEQty() {
+      const mkt = state.market[selectedGEItemId];
+      const priceEach = Math.max(1, Number(document.getElementById('ge-order-price').value) || mkt?.price || 1);
+      const owned = state.bank[selectedGEItemId] || 0;
+      const affordable = Math.floor(state.coins / priceEach);
+      const target = owned > 0 ? owned : Math.max(1, affordable);
+      document.getElementById('ge-order-qty').value = target;
+      updateGEOrderPreview();
+    }
+
+    function updateGEOrderPreview() {
+      const qty = Math.max(1, Math.floor(Number(document.getElementById('ge-order-qty')?.value) || 0));
+      const price = Math.max(1, Math.floor(Number(document.getElementById('ge-order-price')?.value) || 0));
+      const label = document.getElementById('ge-order-total-label');
+      if (label) {
+        label.textContent = `Total: ${formatNum(qty * price)} gp`;
+      }
+    }
+
+    // Interactive HTML5 Canvas Price History Chart
+    let lastChartPoints = [];
+    function drawGEHistoryCanvas() {
+      const canvas = document.getElementById('ge-history-canvas');
+      if (!canvas) return;
+      const mkt = state.market[selectedGEItemId];
+      if (!mkt) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const W = rect.width;
+      const H = rect.height;
+
+      ctx.clearRect(0, 0, W, H);
+
+      const sliceCount = geChartRange === '1H' ? 30 : geChartRange === '6H' ? 180 : geChartRange === '24H' ? 720 : mkt.history.length;
+      const data = mkt.history.slice(-sliceCount);
+      if (data.length < 2) return;
+
+      const prices = data.map(d => d.price);
+      const allVals = [...prices, mkt.guidePrice];
+      const minVal = Math.min(...allVals) * 0.96;
+      const maxVal = Math.max(...allVals) * 1.04;
+      const range = Math.max(1, maxVal - minVal);
+
+      const padL = 56, padR = 16, padT = 18, padB = 24;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      // Grid lines & Y-axis labels
+      ctx.strokeStyle = '#29221b';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#8c7d6b';
+      ctx.font = '10px JetBrains Mono, monospace';
+      ctx.textAlign = 'right';
+
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (i / 4) * plotH;
+        const val = maxVal - (i / 4) * range;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+        ctx.fillText(formatCompact(Math.round(val)), padL - 6, y + 3);
+      }
+
+      // Base Guide Price Dashed Line
+      const guideY = padT + ((maxVal - mkt.guidePrice) / range) * plotH;
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#78716c';
+      ctx.beginPath();
+      ctx.moveTo(padL, guideY);
+      ctx.lineTo(W - padR, guideY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Compute Coordinates
+      lastChartPoints = data.map((d, idx) => {
+        const x = padL + (idx / (data.length - 1)) * plotW;
+        const y = padT + ((maxVal - d.price) / range) * plotH;
+        return { x, y, price: d.price, t: d.t };
+      });
+
+      const isUp = prices[prices.length - 1] >= prices[0];
+      const lineColor = isUp ? '#4ade80' : '#f87171';
+
+      // Area Gradient Fill
+      const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+      grad.addColorStop(0, isUp ? 'rgba(74, 222, 128, 0.25)' : 'rgba(248, 113, 113, 0.25)');
+      grad.addColorStop(1, 'rgba(21, 17, 13, 0.0)');
+
+      ctx.beginPath();
+      ctx.moveTo(lastChartPoints[0].x, padT + plotH);
+      lastChartPoints.forEach(pt => ctx.lineTo(pt.x, pt.y));
+      ctx.lineTo(lastChartPoints[lastChartPoints.length - 1].x, padT + plotH);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Price Line
+      ctx.beginPath();
+      lastChartPoints.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.strokeStyle = lineColor;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      // Latest Point Dot
+      const lastPt = lastChartPoints[lastChartPoints.length - 1];
+      ctx.beginPath();
+      ctx.arc(lastPt.x, lastPt.y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffcf3f';
+      ctx.fill();
+    }
+
+    function initGEChartHover() {
+      const canvas = document.getElementById('ge-history-canvas');
+      const tooltip = document.getElementById('ge-chart-tooltip');
+      if (!canvas || !tooltip) return;
+
+      canvas.addEventListener('pointermove', e => {
+        if (!lastChartPoints.length) return;
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        let closest = lastChartPoints[0];
+        let bestDist = Infinity;
+        for (const pt of lastChartPoints) {
+          const d = Math.abs(pt.x - mx);
+          if (d < bestDist) {
+            bestDist = d;
+            closest = pt;
+          }
+        }
+        const dt = new Date(closest.t);
+        const timeStr = dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        tooltip.innerHTML = `<div class="text-amber-300 font-bold">${formatNum(closest.price)} gp</div><div class="text-stone-400 text-[10px]">${timeStr}</div>`;
+        tooltip.style.left = `${Math.min(rect.width - 95, Math.max(8, closest.x - 40))}px`;
+        tooltip.style.top = `${Math.max(8, closest.y - 42)}px`;
+        tooltip.classList.remove('hidden');
+      });
+
+      canvas.addEventListener('pointerleave', () => {
+        tooltip.classList.add('hidden');
+      });
+    }
+
+    // --- RENDER CHARACTER & EQUIPMENT TAB ---
+    const EQUIP_SLOTS_ORDER = [
+      { key: 'pet', label: 'Pet', icon: '🐾' },
+      { key: 'head', label: 'Head', icon: '🪖' },
+      { key: 'cape', label: 'Cape', icon: '🧣' },
+      { key: 'neck', label: 'Neck', icon: '📿' },
+      { key: 'ammo', label: 'Ammo', icon: '🏹' },
+      { key: 'weapon', label: 'Weapon', icon: '⚔️' },
+      { key: 'body', label: 'Body', icon: '🦺' },
+      { key: 'shield', label: 'Shield', icon: '🛡️' },
+      { key: 'legs', label: 'Legs', icon: '👖' },
+      { key: 'hands', label: 'Hands', icon: '🧤' },
+      { key: 'feet', label: 'Feet', icon: '👢' },
+      { key: 'ring', label: 'Ring', icon: '💍' }
+    ];
+
+    function renderEquipmentTab() {
+      renderCharacterPaperDoll();
+
+      const grid = document.getElementById('equipment-slots-grid');
+      if (grid) {
+        grid.innerHTML = EQUIP_SLOTS_ORDER.map(s => {
+          const itemId = state.equipped[s.key];
+          const item = itemId ? ITEMS[itemId] : null;
+          return `
+            <button onclick="unequipSlot('${s.key}')" title="${item ? `${item.name} (Click to unequip)` : `${s.label} Slot (Empty)`}"
+              class="osrs-slot rounded-lg p-2 flex flex-col items-center justify-center text-center min-h-[64px] ${item ? 'border-amber-600/70 bg-stone-800/80' : ''}">
+              <span class="text-xl">${item ? item.icon : s.icon}</span>
+              <span class="text-[10px] font-semibold mt-0.5 truncate w-full ${item ? 'text-amber-200' : 'text-stone-500'}">
+                ${item ? item.name : s.label}
+              </span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const b = getEquippedBonuses();
+      document.getElementById('stat-power').textContent = `+${b.melee} / +${b.ranged} / +${b.magic}`;
+      document.getElementById('stat-defence').textContent = `+${b.defence}`;
+      document.getElementById('stat-speed').textContent = `+${Math.round(b.speedBonus * 100)}%`;
+      document.getElementById('stat-xp').textContent = `+${Math.round(b.xpBonus * 100)}%`;
+      document.getElementById('stat-luck').textContent = `+${Math.round(b.luckBonus * 100)}%`;
+
+      renderOwnedGear();
+    }
+
+    function renderOwnedGear() {
+      const list = document.getElementById('owned-gear-list');
+      if (!list) return;
+      const slotFilter = document.getElementById('equip-slot-filter')?.value || 'all';
+
+      const ownedEquippables = Object.entries(state.bank)
+        .filter(([id, qty]) => qty > 0 && ITEMS[id]?.slot)
+        .map(([id, qty]) => ({ item: ITEMS[id], qty }))
+        .filter(({ item }) => slotFilter === 'all' || item.slot === slotFilter);
+
+      if (ownedEquippables.length === 0) {
+        list.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-stone-400">No equippable gear found in Bank for this filter. Visit the Shop or Grand Exchange!</div>`;
+        return;
+      }
+
+      list.innerHTML = ownedEquippables.map(({ item, qty }) => {
+        const check = canEquipItem(item);
+        const reqText = item.skillReq ? Object.entries(item.skillReq).map(([k, v]) => `${v} ${k}`).join(', ') : 'None';
+        return `
+          <div class="osrs-slot rounded-lg p-2.5 flex flex-col justify-between ${item.rarity === 'legendary' ? 'rare-glow border-amber-500/60' : ''}">
+            <div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-lg">${item.icon}</span>
+                <span class="text-[10px] uppercase px-1.5 py-0.5 rounded bg-stone-800 text-stone-300">${item.slot}</span>
+              </div>
+              <div class="font-bold text-xs text-stone-100 mt-1">${item.name} <span class="text-stone-400">x${qty}</span></div>
+              <div class="text-[10px] text-emerald-400 mt-0.5">
+                ${item.speedBonus ? `+${Math.round(item.speedBonus * 100)}% Spd ` : ''}
+                ${item.xpBonus ? `+${Math.round(item.xpBonus * 100)}% XP ` : ''}
+                ${item.luckBonus ? `+${Math.round(item.luckBonus * 100)}% Luck ` : ''}
+                ${item.power?.melee ? `+${item.power.melee} Mel ` : ''}
+                ${item.power?.defence ? `+${item.power.defence} Def` : ''}
+              </div>
+              <div class="text-[10px] text-stone-400 mt-0.5">Req: ${reqText}</div>
+            </div>
+            <button onclick="equipItem('${item.id}')" ${!check.ok ? 'disabled' : ''} class="mt-2 w-full osrs-btn osrs-btn-green rounded py-1 text-[11px] font-bold">
+              ${check.ok ? 'Equip' : check.reason}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- RENDER BANK TAB ---
+    function renderBank() {
+      const grid = document.getElementById('bank-grid');
+      if (!grid) return;
+
+      const query = (document.getElementById('bank-search')?.value || '').toLowerCase();
+      const filter = document.getElementById('bank-filter')?.value || 'all';
+
+      let totalWealth = state.coins;
+      const entries = Object.entries(state.bank).filter(([id, qty]) => {
+        if (qty <= 0 || !ITEMS[id]) return false;
+        const mktPrice = state.market[id]?.price || ITEMS[id].price || 0;
+        totalWealth += mktPrice * qty;
+
+        const it = ITEMS[id];
+        if (query && !it.name.toLowerCase().includes(query)) return false;
+        if (filter === 'equip' && !it.slot) return false;
+        if (filter === 'resources' && it.slot) return false;
+        if (filter === 'consumables' && !it.consumable) return false;
+        return true;
+      });
+
+      document.getElementById('bank-total-value').textContent = `${formatNum(totalWealth)} gp`;
+
+      if (entries.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-xs text-stone-400">Your bank is empty for this search filter.</div>`;
+        return;
+      }
+
+      grid.innerHTML = entries.map(([id, qty]) => {
+        const it = ITEMS[id];
+        const mktPrice = state.market[id]?.price || it.price || 0;
+        return `
+          <div class="osrs-slot rounded-lg p-2 flex flex-col justify-between text-center">
+            <div>
+              <div class="flex justify-between items-center text-[10px] font-mono-num">
+                <span class="text-amber-300 font-bold">${formatCompact(qty)}</span>
+                <span class="text-stone-400">${formatCompact(mktPrice * qty)}</span>
+              </div>
+              <div class="text-2xl my-1">${it.icon}</div>
+              <div class="text-[11px] font-semibold text-stone-100 truncate" title="${it.name}">${it.name}</div>
+            </div>
+            <div class="mt-2 flex gap-1">
+              ${it.slot ? `<button onclick="equipItem('${id}')" class="flex-1 osrs-btn osrs-btn-green rounded py-0.5 text-[10px] font-bold">Equip</button>` : ''}
+              <button onclick="openItemInGE('${id}')" class="flex-1 osrs-btn rounded py-0.5 text-[10px] font-bold">GE</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openItemInGE(itemId) {
+      selectedGEItemId = itemId;
+      switchTab('ge');
+      selectGEItem(itemId);
+    }
+
+    // --- RENDER SHOP TAB ---
+    const SHOP_CATEGORIES = [
+      { id: 'all', label: 'All Items' },
+      { id: 'tools', label: 'Tools & Pickaxes' },
+      { id: 'melee', label: 'Melee Gear' },
+      { id: 'ranged_magic', label: 'Ranged & Magic' },
+      { id: 'outfits', label: 'Skilling Outfits' },
+      { id: 'jewelry', label: 'Jewelry & Capes' },
+      { id: 'supplies', label: 'Raw Supplies & Runes' },
+      { id: 'rares', label: 'Ultra Rares & Mystery' }
+    ];
+
+    const SHOP_SUPPLIES = [
+      'rune_essence', 'pure_essence', 'feather', 'vial_of_water', 'bow_string',
+      'air_rune', 'fire_rune', 'nature_rune', 'death_rune', 'blood_rune',
+      'logs', 'oak_logs', 'plank', 'oak_plank', 'teak_plank', 'mahogany_plank',
+      'bones', 'big_bones', 'dragon_bones', 'lobster', 'shark'
+    ];
+
+    function renderShop() {
+      const catBar = document.getElementById('shop-categories');
+      if (catBar) {
+        catBar.innerHTML = SHOP_CATEGORIES.map(c => `
+          <button onclick="selectedShopCat='${c.id}'; renderShop()"
+            class="osrs-btn rounded-lg px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${selectedShopCat === c.id ? 'ring-2 ring-amber-400' : ''}">
+            ${c.label}
+          </button>
+        `).join('');
+      }
+
+      const grid = document.getElementById('shop-grid');
+      if (!grid) return;
+
+      let pool = [
+        ...GEAR_CATALOG,
+        ...SHOP_SUPPLIES.map(id => ITEMS[id]).filter(Boolean)
+      ];
+
+      if (selectedShopCat !== 'all') {
+        pool = pool.filter(it => {
+          if (selectedShopCat === 'supplies') return SHOP_SUPPLIES.includes(it.id);
+          return it.shopCat === selectedShopCat;
+        });
+      }
+
+      const sortMode = document.getElementById('shop-sort')?.value || 'price-asc';
+      pool.sort((a, b) => {
+        if (sortMode === 'price-asc') return a.price - b.price;
+        if (sortMode === 'price-desc') return b.price - a.price;
+        if (sortMode === 'name-asc') return a.name.localeCompare(b.name);
+        const reqA = a.skillReq ? Math.max(0, ...Object.values(a.skillReq)) : 0;
+        const reqB = b.skillReq ? Math.max(0, ...Object.values(b.skillReq)) : 0;
+        return reqA - reqB;
+      });
+
+      const mysteryCard = (selectedShopCat === 'all' || selectedShopCat === 'rares') ? `
+        <div class="osrs-slot rounded-xl p-3 flex flex-col justify-between rare-glow border-amber-500/60">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-2xl">🎁</span>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-700">Mystery Box</span>
+            </div>
+            <div class="font-bold text-sm text-[#ffcf3f] mt-1">Gielinor Rare Mystery Casket</div>
+            <p class="text-[11px] text-stone-300 mt-1">Roll for Dragon gear, Bandos, Godswords, Partyhats, 3rd Age, or Mega-Rares!</p>
+          </div>
+          <div class="mt-3 pt-2 border-t border-stone-800">
+            <div class="text-xs font-mono-num text-[#ffcf3f] font-bold mb-1.5">Cost: 250,000 gp</div>
+            <button onclick="buyMysteryCasket()" class="w-full osrs-btn osrs-btn-green rounded-lg py-1.5 text-xs font-bold">Open Casket</button>
+          </div>
+        </div>
+      ` : '';
+
+      grid.innerHTML = mysteryCard + pool.map(it => {
+        const owned = (state.bank[it.id] || 0) + (Object.values(state.equipped).includes(it.id) ? 1 : 0);
+        const reqText = it.skillReq ? Object.entries(it.skillReq).map(([k, v]) => `Lvl ${v} ${k}`).join(', ') : 'No level req';
+        return `
+          <div class="osrs-slot rounded-xl p-3 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-2xl">${it.icon}</span>
+                <span class="text-[10px] font-mono-num text-stone-400">Owned: ${formatNum(owned)}</span>
+              </div>
+              <div class="font-bold text-xs sm:text-sm text-stone-100 mt-1">${it.name}</div>
+              <div class="text-[10px] text-stone-400 mt-0.5">${reqText}</div>
+              <div class="text-[10px] text-emerald-400 mt-1">
+                ${it.speedBonus ? `+${Math.round(it.speedBonus * 100)}% Speed ` : ''}
+                ${it.xpBonus ? `+${Math.round(it.xpBonus * 100)}% XP ` : ''}
+                ${it.luckBonus ? `+${Math.round(it.luckBonus * 100)}% Luck ` : ''}
+                ${it.power?.melee ? `+${it.power.melee} Melee ` : ''}
+                ${it.power?.ranged ? `+${it.power.ranged} Ranged ` : ''}
+                ${it.power?.magic ? `+${it.power.magic} Magic ` : ''}
+                ${it.power?.defence ? `+${it.power.defence} Def` : ''}
+              </div>
+            </div>
+            <div class="mt-3 pt-2 border-t border-stone-800">
+              <div class="text-xs font-mono-num font-bold text-[#ffcf3f] mb-1.5">${formatNum(it.price)} gp</div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button onclick="buyShopItem('${it.id}', 1)" ${state.coins < it.price ? 'disabled' : ''} class="osrs-btn osrs-btn-green rounded py-1 text-[11px] font-bold">Buy 1</button>
+                <button onclick="buyShopItem('${it.id}', 10)" ${state.coins < it.price * 10 ? 'disabled' : ''} class="osrs-btn rounded py-1 text-[11px] font-bold">Buy 10</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function buyShopItem(itemId, qty) {
+      const it = ITEMS[itemId];
+      if (!it) return;
+      const cost = it.price * qty;
+      if (state.coins < cost) {
+        showToast(`Need ${formatNum(cost)} gp!`, 'red');
+        return;
+      }
+      state.coins -= cost;
+      state.bank[itemId] = (state.bank[itemId] || 0) + qty;
+      saveGame();
+      updateHeaderStats();
+      renderShop();
+      showToast(`Purchased ${qty}x ${it.name}!`, 'green');
+    }
+
+    function buyMysteryCasket() {
+      const cost = 250000;
+      if (state.coins < cost) {
+        showToast('You need 250,000 gp for a Mystery Casket!', 'red');
+        return;
+      }
+      state.coins -= cost;
+      const roll = Math.random();
+      let rewardPool;
+      if (roll < 0.015) {
+        rewardPool = GEAR_CATALOG.filter(g => g.rarity === 'legendary');
+      } else if (roll < 0.12) {
+        rewardPool = GEAR_CATALOG.filter(g => g.rarity === 'ultra');
+      } else if (roll < 0.45) {
+        rewardPool = GEAR_CATALOG.filter(g => g.rarity === 'rare');
+      } else {
+        rewardPool = GEAR_CATALOG.filter(g => g.price >= 20000 && g.price <= 500000);
+      }
+      const prize = rewardPool[Math.floor(Math.random() * rewardPool.length)] || ITEMS.dragon_scimitar;
+      state.bank[prize.id] = (state.bank[prize.id] || 0) + 1;
+      saveGame();
+      updateHeaderStats();
+      renderShop();
+      showToast(`🎁 Casket Opened: You received ${prize.name}!`, 'gold');
+    }
+
+    // =========================================================================
+    // 10. PERSISTENT FLOATING WIDGETS (DRAGGABLE & ALWAYS ON TOP)
+    // =========================================================================
+    function makeWidgetDraggable(el) {
+      if (!el) return;
+      let dragging = false;
+      let offsetX = 0, offsetY = 0;
+
+      el.addEventListener('pointerdown', e => {
+        if (e.target.tagName === 'BUTTON') return;
+        dragging = true;
+        const rect = el.getBoundingClientRect();
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+        el.style.right = 'auto';
+        el.style.bottom = 'auto';
+        el.style.left = `${rect.left}px`;
+        el.style.top = `${rect.top}px`;
+        el.setPointerCapture(e.pointerId);
+      });
+
+      el.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const maxX = window.innerWidth - el.offsetWidth - 6;
+        const maxY = window.innerHeight - el.offsetHeight - 6;
+        const nextX = Math.max(6, Math.min(maxX, e.clientX - offsetX));
+        const nextY = Math.max(6, Math.min(maxY, e.clientY - offsetY));
+        el.style.left = `${nextX}px`;
+        el.style.top = `${nextY}px`;
+      });
+
+      el.addEventListener('pointerup', e => {
+        if (dragging) {
+          dragging = false;
+          try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+      });
+    }
+
+    function updateFloatingWidgets() {
+      // 1. GE 2-Minute Tick Widget
+      const rem = Math.max(0, Math.ceil(state.geTickRemainingSec));
+      const mins = String(Math.floor(rem / 60)).padStart(2, '0');
+      const secs = String(rem % 60).padStart(2, '0');
+      const pct = ((GE_TICK_DURATION_SEC - state.geTickRemainingSec) / GE_TICK_DURATION_SEC) * 100;
+
+      const geTimerEl = document.getElementById('float-ge-timer');
+      const geBarEl = document.getElementById('float-ge-bar');
+      const geOffersEl = document.getElementById('float-ge-offers');
+
+      if (geTimerEl) geTimerEl.textContent = `${mins}:${secs}`;
+      if (geBarEl) geBarEl.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+
+      const activeOffers = state.geSlots.filter(Boolean).length;
+      if (geOffersEl) geOffersEl.textContent = `${activeOffers}/6 Active Offers`;
+
+      // 2. Current Action Progress Widget
+      const iconEl = document.getElementById('float-act-icon');
+      const titleEl = document.getElementById('float-act-title');
+      const barEl = document.getElementById('float-act-bar');
+      const xphrEl = document.getElementById('float-act-xphr');
+      const stopBtn = document.getElementById('float-act-stop');
+
+      if (!state.activeAction) {
+        if (iconEl) iconEl.textContent = '💤';
+        if (titleEl) titleEl.textContent = 'Idle — Select a Skill';
+        if (barEl) barEl.style.width = '0%';
+        if (xphrEl) xphrEl.textContent = '0 XP/hr';
+        if (stopBtn) stopBtn.classList.add('hidden');
+        return;
+      }
+
+      const { skillId, methodId, progressMs } = state.activeAction;
+      const skill = SKILLS_LIST.find(s => s.id === skillId);
+      const method = (TRAINING_METHODS[skillId] || []).find(m => m.id === methodId);
+      if (!skill || !method) return;
+
+      const durMs = getEffectiveActionDuration(skillId, method) * 1000;
+      const actPct = Math.min(100, (progressMs / durMs) * 100);
+      const bonuses = getEquippedBonuses();
+      const actsHr = Math.round(3600000 / durMs);
+      const xpHr = Math.round(actsHr * method.xp * (1 + bonuses.xpBonus));
+
+      if (iconEl) iconEl.textContent = skill.icon;
+      if (titleEl) titleEl.textContent = `${skill.name}: ${method.name}`;
+      if (barEl) barEl.style.width = `${actPct}%`;
+      if (xphrEl) xphrEl.textContent = `${formatCompact(xpHr)} XP/hr • ${formatNum(actsHr)}/hr`;
+      if (stopBtn) stopBtn.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 11. SAVE MODAL & TOAST HELPERS
+    // =========================================================================
+    function showToast(msg, tone = 'stone') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const colors = {
+        gold: 'bg-amber-950/95 border-amber-400 text-amber-200',
+        green: 'bg-emerald-950/95 border-emerald-400 text-emerald-200',
+        red: 'bg-red-950/95 border-red-400 text-red-200',
+        stone: 'bg-stone-900/95 border-stone-500 text-stone-200'
+      };
+      const el = document.createElement('div');
+      el.className = `px-3.5 py-2 rounded-xl border text-xs font-semibold shadow-xl transition-all duration-300 ${colors[tone] || colors.stone}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3400);
+    }
+
+    function openSaveModal() {
+      saveGame();
+      document.getElementById('save-export-box').value = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+      document.getElementById('save-modal').classList.remove('hidden');
+    }
+
+    function closeSaveModal() {
+      document.getElementById('save-modal').classList.add('hidden');
+    }
+
+    function copySaveToClipboard() {
+      const box = document.getElementById('save-export-box');
+      box.select();
+      document.execCommand('copy');
+      showToast('Save string copied to clipboard!', 'green');
+    }
+
+    function importSaveFromBox() {
+      try {
+        const raw = document.getElementById('save-export-box').value.trim();
+        const json = decodeURIComponent(escape(atob(raw)));
+        const parsed = JSON.parse(json);
+        if (!parsed || !parsed.skills) throw new Error('Invalid save');
+        localStorage.setItem(SAVE_KEY, JSON.stringify(parsed));
+        loadGame();
+        updateHeaderStats();
+        switchTab(currentTab);
+        closeSaveModal();
+        showToast('Save imported successfully!', 'gold');
+      } catch (e) {
+        showToast('Invalid save string!', 'red');
+      }
+    }
+
+    function confirmHardReset() {
+      document.getElementById('hard-reset-confirm').classList.remove('hidden');
+    }
+
+    function executeHardReset() {
+      localStorage.removeItem(SAVE_KEY);
+      window.name = '';
+      state = createDefaultState();
+      saveGame();
+      document.getElementById('hard-reset-confirm').classList.add('hidden');
+      closeSaveModal();
+      updateHeaderStats();
+      switchTab('skills');
+      showToast('Account reset to fresh Level 3 Adventurer.', 'stone');
+    }
+
+    // =========================================================================
+    // 12. MAIN REAL-TIME SIMULATION LOOP
+    // =========================================================================
+    let lastFrameMs = performance.now();
+    let autoSaveAccumSec = 0;
+    let uiRefreshAccumSec = 0;
+
+    function gameLoop(nowMs) {
+      const dtSec = Math.min(1.0, Math.max(0, (nowMs - lastFrameMs) / 1000));
+      lastFrameMs = nowMs;
+
+      // 1. Advance Active Skilling Action
+      if (state.activeAction) {
+        const { skillId, methodId } = state.activeAction;
+        const method = (TRAINING_METHODS[skillId] || []).find(m => m.id === methodId);
+        if (method) {
+          const durMs = getEffectiveActionDuration(skillId, method) * 1000;
+          state.activeAction.progressMs += dtSec * 1000;
+          while (state.activeAction && state.activeAction.progressMs >= durMs) {
+            state.activeAction.progressMs -= durMs;
+            const ok = completeSingleAction(skillId, method, false);
+            if (!ok) break;
+          }
+        }
+      }
+
+      // 2. Advance Grand Exchange 2-Minute Tick Countdown & Dynamic Offer Fills
+      state.geTickRemainingSec -= dtSec;
+      if (state.geTickRemainingSec <= 0) {
+        state.geTickRemainingSec = GE_TICK_DURATION_SEC;
+        executeGEMarketTick(false);
+        saveGame();
+      }
+
+      const geUpdated = advanceGEOffers(dtSec, Date.now(), false);
+
+      // 3. Periodic UI & Auto-Save Sync
+      updateFloatingWidgets();
+      uiRefreshAccumSec += dtSec;
+      if (uiRefreshAccumSec >= 0.45 || geUpdated) {
+        uiRefreshAccumSec = 0;
+        updateHeaderStats();
+        if (currentTab === 'skills') renderSkillsTab();
+        if (currentTab === 'ge') renderGESlots();
+      }
+
+      autoSaveAccumSec += dtSec;
+      if (autoSaveAccumSec >= 4) {
+        autoSaveAccumSec = 0;
+        saveGame();
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    window.addEventListener('beforeunload', saveGame);
+    window.addEventListener('resize', () => {
+      if (currentTab === 'ge') drawGEHistoryCanvas();
+    });
+
+    window.onload = function () {
+      loadGame();
+      makeWidgetDraggable(document.getElementById('floating-ge-widget'));
+      makeWidgetDraggable(document.getElementById('floating-action-widget'));
+      initCharacterDragRotate();
+      initGEChartHover();
+      updateHeaderStats();
+      switchTab('skills');
+      updateFloatingWidgets();
+      lastFrameMs = performance.now();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
